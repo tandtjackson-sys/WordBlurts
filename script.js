@@ -1122,6 +1122,8 @@ function startNewRound() {
         playBtn.disabled = true;
         playBtn.style.opacity = "0.5";
         playBtn.style.cursor = "not-allowed";
+        // Ghost the ANSWERS button during an active round
+    setAnswersButtonState(false);
     }
 
     // 4. Reset timer display
@@ -1257,7 +1259,7 @@ function unlockIOSAudio() {
         });
     }
 
-    // Also wake up iOS SpeechSynthesis on the direct tap gesture
+ // Also wake up iOS SpeechSynthesis on the direct tap gesture
     if ('speechSynthesis' in window) {
         try {
             window.speechSynthesis.cancel();
@@ -1271,7 +1273,16 @@ function unlockIOSAudio() {
     console.log("iOS Audio & Speech pipeline forced open!");
 }
 
+function setAnswersButtonState(enabled) {
+    const answersBtn = document.getElementById('answersBtn') || document.getElementById('showAnswersBtn');
+    if (!answersBtn) return;
 
+    answersBtn.disabled = !enabled;
+    answersBtn.setAttribute('aria-disabled', String(!enabled));
+    answersBtn.style.opacity = enabled ? "1" : "0.35";
+    answersBtn.style.cursor = enabled ? "pointer" : "not-allowed";
+    answersBtn.style.pointerEvents = enabled ? "auto" : "none";
+}
 
 // ==========================================
 // 6. ANNOUNCER & TIMER ENGINE (Bulletproof iOS Fallback)
@@ -1310,17 +1321,26 @@ function speakPrompt(primaryTopic, secondaryTopic, letter) {
 
         // --- SPEECH SPEED & VOLUME POLISH ---
         utterance.volume = 0.7; // 30% quieter to prevent speakerphone echo
-        utterance.rate = isDesktopBrowser ? 1.08 : 0.98; // Snappy without sounding rushed
+        utterance.rate = isDesktopBrowser ? 1.3 : 0.98; // Snappy without sounding rushed
         // ------------------------------------
 
         // Robust voice assignment with desktop fallback
+       let hasSpoken = false;
+
         const assignVoiceAndSpeak = () => {
+            if (hasSpoken) return;
+            hasSpoken = true;
+
             const voices = window.speechSynthesis.getVoices();
             if (voices && voices.length > 0) {
                 const langPrefix = (window.currentLang === 'es') ? 'es' : 'en';
                 const matchedVoice = voices.find(v => v.lang.startsWith(langPrefix) && v.localService)
                                   || voices.find(v => v.lang.startsWith(langPrefix));
                 if (matchedVoice) utterance.voice = matchedVoice;
+            }
+
+            if (isDesktopBrowser) {
+                utterance.rate = 1.3;
             }
 
             let gameStarted = false;
@@ -1335,7 +1355,11 @@ function speakPrompt(primaryTopic, secondaryTopic, letter) {
             utterance.onend = () => triggerStartOnce();
             utterance.onerror = () => triggerStartOnce();
 
-            const dynamicTimeout = Math.max(3500, fullAnnouncement.length * 80 + 1500);
+            const msPerChar = isDesktopBrowser ? 55 : 80;
+            const minTimeout = isDesktopBrowser ? 2500 : 3500;
+            const bufferMs = isDesktopBrowser ? 1000 : 1500;
+            const dynamicTimeout = Math.max(minTimeout, fullAnnouncement.length * msPerChar + bufferMs);
+
             const failsafeTimer = setTimeout(() => {
                 if (!gameStarted) {
                     window.speechSynthesis.cancel();
@@ -1354,15 +1378,16 @@ function speakPrompt(primaryTopic, secondaryTopic, letter) {
         if (window.speechSynthesis.getVoices().length > 0) {
             assignVoiceAndSpeak();
         } else {
-            window.speechSynthesis.onvoiceschanged = () => {
-                window.speechSynthesis.onvoiceschanged = null;
+            const onVoicesReady = () => {
+                window.speechSynthesis.removeEventListener('voiceschanged', onVoicesReady);
                 assignVoiceAndSpeak();
             };
+            window.speechSynthesis.addEventListener('voiceschanged', onVoicesReady);
+
             // Failsafe if voiceschanged never fires
             setTimeout(() => {
-                if (!utterance.voice && window.speechSynthesis.speaking === false) {
-                    assignVoiceAndSpeak();
-                }
+                window.speechSynthesis.removeEventListener('voiceschanged', onVoicesReady);
+                assignVoiceAndSpeak();
             }, 100);
         }
 
@@ -1547,7 +1572,7 @@ function startTimer() {
                 }
             }
 
-             // Re-enable PLAY button for the next round (or switch to FINISH after Round 10)
+      // Re-enable PLAY button for the next round (or switch to FINISH after Round 10)
             const playBtn = document.getElementById('playBtn') || document.getElementById('start-btn');
             if (playBtn) {
                 playBtn.disabled = false;
@@ -1562,9 +1587,9 @@ function startTimer() {
                     };
                 }
             }
-        }
-    }, 100);
-}
+
+            // Unghost the ANSWERS button once the round timer expires
+            setAnswersButtonState(true);
 
 
 // ==========================================
