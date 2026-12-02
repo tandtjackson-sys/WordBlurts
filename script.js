@@ -1628,11 +1628,12 @@ function startTimer() {
             setYellowFlash(isPulseOn);
         }
 
-        // Time's Up (0): Flash Red 4 times at twice per second (250ms on / 250ms off = 2000ms), then stay steady red
+        // Time's Up (0): Flash Red 3 times at twice per second (250ms on / 250ms off = 1500ms), then stay steady red
         if (remainingMs <= 0) {
             clearInterval(countdownInterval);
             countdownInterval = null;
             isRoundActive = false;
+            lastSingleFlashSec = null;
 
             if (timerEl) {
                 timerEl.innerText = "0";
@@ -1650,16 +1651,16 @@ function startTimer() {
                 }
             };
 
-            // 4 flashes at 2 per second (each flash = 250ms ON + 250ms OFF = 500ms; 4 flashes = 2000ms)
+            // 3 flashes at 2 per second (each flash = 250ms ON + 250ms OFF = 500ms; 3 flashes = 1500ms)
             const flashStepMs = 250;
-            for (let i = 0; i < 4; i++) {
+            for (let i = 0; i < 3; i++) {
                 const onAt = i * flashStepMs * 2;
                 const offAt = onAt + flashStepMs;
                 window.redFlashTimers.push(setTimeout(() => setRedFlash(true), onAt));
                 window.redFlashTimers.push(setTimeout(() => setRedFlash(false), offAt));
             }
 
-            // Settle into steady red glow right after the 4th flash finishes at 2000ms
+            // Settle into steady red glow right after the 3rd flash finishes at 1500ms
             window.redFlashTimers.push(setTimeout(() => {
                 if (timerEl) {
                     timerEl.style.color = "#ef4444";
@@ -1670,7 +1671,7 @@ function startTimer() {
                     mainContainer.style.borderColor = "#ef4444";
                     mainContainer.style.boxShadow = "0 0 35px rgba(239, 68, 68, 0.85), inset 0 0 18px rgba(239, 68, 68, 0.45)";
                 }
-            }, 2000));
+            }, 1500));
 
             // Stop tension layers and play the final sting/buzzer
             if (typeof gameAudio !== 'undefined' && gameAudio) {
@@ -1680,7 +1681,7 @@ function startTimer() {
                 }
             }
 
-      // Re-enable PLAY button for the next round (or switch to FINISH after Round 10)
+            // Re-enable PLAY button for the next round (or switch to FINISH after Round 10)
             const playBtn = document.getElementById('playBtn') || document.getElementById('start-btn');
             if (playBtn) {
                 playBtn.disabled = false;
@@ -1698,6 +1699,9 @@ function startTimer() {
 
             // Unghost the ANSWERS button once the round timer expires
             setAnswersButtonState(true);
+        }
+    }, 100);
+}
 
 
 // ==========================================
