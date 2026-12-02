@@ -1208,9 +1208,10 @@ function startNewRound() {
         }
     }
 
-    // 7. Update UI displays for topic and letter
+  // 7. Update UI displays for topic and letter
     const promptEl = document.getElementById('promptDisplay') || document.getElementById('topic-display') || document.getElementById('topic');
     const letterEl = document.getElementById('letterDisplay') || document.getElementById('letter-display') || document.getElementById('letter');
+    const lang = (typeof activeLang !== 'undefined' && activeLang) ? activeLang : (window.currentLang || 'en');
 
     if (promptEl) {
         promptEl.style.display = 'flex';
@@ -1218,37 +1219,38 @@ function startNewRound() {
         promptEl.style.alignItems = 'center';
         promptEl.style.justifyContent = 'center';
 
-       if (activeLang === 'es' && typeof GAME_DATA !== 'undefined' && GAME_DATA['en'] && GAME_DATA['es']) {
-        let idx = GAME_DATA['en'].topicsMaster ? GAME_DATA['en'].topicsMaster.indexOf(nextCard.topic) : -1;
-        if (idx === -1 && GAME_DATA['es'].topicsMaster) {
-            idx = GAME_DATA['es'].topicsMaster.indexOf(nextCard.topic);
-        }
+        if (lang === 'es' && typeof GAME_DATA !== 'undefined' && GAME_DATA['en'] && GAME_DATA['es']) {
+            let idx = GAME_DATA['en'].topicsMaster ? GAME_DATA['en'].topicsMaster.indexOf(nextCard.topic) : -1;
+            if (idx === -1 && GAME_DATA['es'].topicsMaster) {
+                idx = GAME_DATA['es'].topicsMaster.indexOf(nextCard.topic);
+            }
 
-        const spanishTopic = (idx !== -1 && GAME_DATA['es'].topicsMaster[idx])
-            ? GAME_DATA['es'].topicsMaster[idx]
-            : (nextCard.topicEs || nextCard.topic);
+            const spanishTopic = (idx !== -1 && GAME_DATA['es'].topicsMaster[idx])
+                ? GAME_DATA['es'].topicsMaster[idx]
+                : (nextCard.topicEs || nextCard.topic);
 
-        const englishTopic = (idx !== -1 && GAME_DATA['en'].topicsMaster[idx])
-            ? GAME_DATA['en'].topicsMaster[idx]
-            : (nextCard.topicEn || nextCard.topic);
+            const englishTopic = (idx !== -1 && GAME_DATA['en'].topicsMaster[idx])
+                ? GAME_DATA['en'].topicsMaster[idx]
+                : (nextCard.topicEn || nextCard.topic);
 
-        window.currentActiveTopic = spanishTopic;
+            window.currentActiveTopic = spanishTopic;
 
-        promptEl.innerHTML = `
-            <div style="font-size: 2.0rem; font-weight: bold; color: #ffd700; margin-bottom: 6px; text-align: center; width: 100%; text-shadow: 0 2px 4px rgba(0,0,0,0.6);">${spanishTopic}</div>
-            <div style="font-size: 1.5rem; color: #cbd5e1; opacity: 0.9; text-align: center; width: 100%;">(${englishTopic})</div>
-        `;
+            promptEl.innerHTML = `
+                <div style="font-size: 2.0rem; font-weight: bold; color: #ffd700; margin-bottom: 6px; text-align: center; width: 100%; text-shadow: 0 2px 4px rgba(0,0,0,0.6);">${spanishTopic}</div>
+                <div style="font-size: 1.5rem; color: #cbd5e1; opacity: 0.9; text-align: center; width: 100%;">(${englishTopic})</div>
+            `;
 
-        if (typeof speakPrompt === 'function') {
-            speakPrompt(spanishTopic, englishTopic, nextCard.letter);
-        }
-    } else {
-        window.currentActiveTopic = nextCard.topic;
+            if (typeof speakPrompt === 'function') {
+                speakPrompt(spanishTopic, englishTopic, nextCard.letter);
+            }
+        } else {
+            window.currentActiveTopic = nextCard.topic;
 
-        promptEl.innerHTML = `<div style="font-size: 2.0rem; font-weight: bold; color: #ffd700; margin-bottom: 6px; text-align: center; width: 100%;">${nextCard.topic}</div>`;
+            promptEl.innerHTML = `<div style="font-size: 2.0rem; font-weight: bold; color: #ffd700; margin-bottom: 6px; text-align: center; width: 100%;">${nextCard.topic}</div>`;
 
-        if (typeof speakPrompt === 'function') {
-            speakPrompt(nextCard.topic, '', nextCard.letter);
+            if (typeof speakPrompt === 'function') {
+                speakPrompt(nextCard.topic, '', nextCard.letter);
+            }
         }
     }
 
@@ -1261,8 +1263,6 @@ function startNewRound() {
     }
 
     isRoundActive = true;
-
-// Helper function that forces iOS hardware open on tap
 function unlockIOSAudio() {
     if (typeof gameAudio !== 'undefined' && typeof gameAudio.unlock === 'function') {
         gameAudio.unlock();
