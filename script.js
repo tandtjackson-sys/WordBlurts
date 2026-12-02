@@ -181,7 +181,7 @@ const GAME_DATA = {
     },
 es: {
         code: "es-MX",
-        lettersMaster: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "L", "M", "N", "Ñ", "P", "Q", "R", "S", "T", "U", "V", "Z"],
+        lettersMaster: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "L", "M", "N", "P", "R", "S", "T", "V", "Z"],
         topicsMaster: [
             "¡Un actor o actriz famoso/a!", "¡Un alimento en el refrigerador!", "¡Un objeto que hay en una oficina!",
             "¡Una cadena de comida rápida!", "¡Un superhéroe!", "¡Algo que encuentras en el baño!",
@@ -245,7 +245,74 @@ let dailyResultsArray = [];
 let dailyStartTime = null;
 let countdownInterval = null;
 let comboDeck = [];
+function getComboStorageKey(lang = currentLang) {
+    return `wb_combo_deck_${lang}`;
+}
 
+function buildShuffledComboDeck(lang = currentLang) {
+    const data = GAME_DATA[lang] || GAME_DATA.en;
+    const deck = [];
+
+    for (const letter of data.lettersMaster) {
+        for (const topic of data.topicsMaster) {
+            deck.push(`${letter}|${topic}`);
+        }
+    }
+
+    for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+
+    return deck;
+}
+
+function drawNextCombo(lang = currentLang) {
+    const key = getComboStorageKey(lang);
+
+    if (!Array.isArray(comboDeck) || comboDeck.length === 0) {
+        try {
+            const saved = JSON.parse(localStorage.getItem(key) || "[]");
+            if (Array.isArray(saved) && saved.length > 0) {
+                comboDeck = saved;
+            }
+        } catch (_) {
+            comboDeck = [];
+        }
+    }
+
+    if (comboDeck.length === 0) {
+        comboDeck = buildShuffledComboDeck(lang);
+    }
+
+    const nextPair = comboDeck.pop();
+
+    try {
+        localStorage.setItem(key, JSON.stringify(comboDeck));
+    } catch (_) {
+        // Ignore storage errors
+    }
+
+    const [letter, topic] = nextPair.split("|");
+    return { letter, topic, remaining: comboDeck.length };
+}
+
+function syncLanguageDeck(lang) {
+    currentLang = GAME_DATA[lang] ? lang : "en";
+    window.currentLang = currentLang;
+    topicsMaster = GAME_DATA[currentLang].topicsMaster;
+    lettersMaster = GAME_DATA[currentLang].lettersMaster;
+    comboDeck = [];
+
+    try {
+        const saved = JSON.parse(localStorage.getItem(getComboStorageKey(currentLang)) || "[]");
+        if (Array.isArray(saved)) {
+            comboDeck = saved;
+        }
+    } catch (_) {
+        comboDeck = [];
+    }
+}
 // ==========================================
 // 2. SYNTHESIZED AUDIO ENGINE
 // ==========================================
@@ -1035,6 +1102,9 @@ function startNewRound() {
     setTimeout(() => { window.isTransitioning = false; }, 300);
 
     if (typeof stopEverything === 'function') stopEverything();
+    if (typeof isRoundActive !== 'undefined') isRoundActive = true;
+
+    const activeLang = window.currentLang || (typeof currentLang !== 'undefined' ? currentLang : 'en');
 
     // Clear any leftover per-round Blurt input from the previous round
     const oldInputWrapper = document.getElementById('live-round-answer-input-wrapper');
@@ -1072,7 +1142,7 @@ function startNewRound() {
     if (window.isDailyMode) {
         if (typeof dailyDeckPrompts === 'undefined' || !Array.isArray(dailyDeckPrompts) || dailyDeckPrompts.length === 0) {
             if (typeof getDailyPrompts === 'function') {
-                const dailyData = getDailyPrompts();
+                const dailyData = getDailyPrompts(activeLang);
                 dailyDeckPrompts = Array.isArray(dailyData) ? dailyData : (dailyData.prompts || []);
             }
         }
@@ -1088,24 +1158,27 @@ function startNewRound() {
             nextCard = dailyDeckPrompts[dailyCurrentIndex];
             dailyCurrentIndex++;
         } else {
-            nextCard = drawNextCombo();
+            nextCard = drawNextCombo(activeLang);
         }
     } else {
-        nextCard = drawNextCombo();
+        nextCard = drawNextCombo(activeLang);
     }
 
     if (!nextCard) {
-        nextCard = { topic: "Animals", letter: "A" };
+        nextCard = activeLang === 'es'
+            ? { topic: "¡Cualquier animal!", letter: "A" }
+            : { topic: "Any animal!", letter: "A" };
     }
 
     window.currentActiveTopic = nextCard.topic;
+    window.currentActiveLetter = nextCard.letter;
 
     // 6. Update round counter display for Daily Mode
     const counterEl = document.getElementById('roundCounter');
     if (counterEl) {
         if (window.isDailyMode) {
             const displayRoundNum = dailyCurrentIndex;
-            counterEl.innerText = (window.currentLang === 'es')
+            counterEl.innerText = (activeLang === 'es')
                 ? `Ronda ${displayRoundNum} de 10`
                 : `Round ${displayRoundNum} of 10`;
             counterEl.style.display = 'block';
@@ -1124,7 +1197,7 @@ function startNewRound() {
         promptEl.style.alignItems = 'center';
         promptEl.style.justifyContent = 'center';
 
-        if (window.currentLang === 'es' && typeof GAME_DATA !== 'undefined' && GAME_DATA['en'] && GAME_DATA['es']) {
+        if (activeLang === 'es' && typeof GAME_DATA !== 'undefined' && GAME_DATA['en'] && GAME_DATA['es']) {
             let idx = GAME_DATA['en'].topicsMaster ? GAME_DATA['en'].topicsMaster.indexOf(nextCard.topic) : -1;
             if (idx === -1 && GAME_DATA['es'].topicsMaster) {
                 idx = GAME_DATA['es'].topicsMaster.indexOf(nextCard.topic);
@@ -1162,6 +1235,7 @@ function startNewRound() {
     if (typeof refreshAds === 'function') {
         refreshAds();
     }
+}
 
     isRoundActive = true;
 }
