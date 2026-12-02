@@ -1299,7 +1299,7 @@ function setAnswersButtonState(enabled) {
 
     answersBtn.disabled = !enabled;
     answersBtn.setAttribute('aria-disabled', String(!enabled));
-    answersBtn.style.opacity = enabled ? "1" : "0.35";
+    answersBtn.style.opacity = enabled ? "1" : "0.6";
     answersBtn.style.cursor = enabled ? "pointer" : "not-allowed";
     answersBtn.style.pointerEvents = enabled ? "auto" : "none";
 }
