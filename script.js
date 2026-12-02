@@ -636,6 +636,9 @@ function switchLanguage(langCode) {
     // --- INSTANT UI LANGUAGE UPDATE ---
     const promptEl = document.getElementById('promptDisplay') || document.getElementById('topic-display') || document.getElementById('topic');
     if (promptEl && typeof currentActiveTopic !== 'undefined' && currentActiveTopic) {
+  // --- INSTANT UI LANGUAGE UPDATE ---
+    const promptEl = document.getElementById('promptDisplay') || document.getElementById('topic-display') || document.getElementById('topic');
+    if (promptEl && typeof currentActiveTopic !== 'undefined' && currentActiveTopic) {
         if (activeLang === 'es' && GAME_DATA['en'] && GAME_DATA['es']) {
             // Find matching index whether currentActiveTopic is currently English or Spanish
             let idx = GAME_DATA['en'].topicsMaster.indexOf(currentActiveTopic);
@@ -644,7 +647,9 @@ function switchLanguage(langCode) {
             const englishTopic = (idx !== -1 && GAME_DATA['en'].topicsMaster[idx]) ? GAME_DATA['en'].topicsMaster[idx] : currentActiveTopic;
             const spanishTopic = (idx !== -1 && GAME_DATA['es'].topicsMaster[idx]) ? GAME_DATA['es'].topicsMaster[idx] : currentActiveTopic;
 
-        promptEl.innerHTML = `
+            window.currentActiveTopic = spanishTopic;
+
+            promptEl.innerHTML = `
                 <div style="font-size: 2.0rem; font-weight: bold; color: #ffd700; margin-bottom: 6px; text-align: center; width: 100%; text-shadow: 0 2px 4px rgba(0,0,0,0.6);">${spanishTopic}</div>
                 <div style="font-size: 1.5rem; color: #cbd5e1; opacity: 0.9; text-align: center; width: 100%;">(${englishTopic})</div>
             `;
@@ -653,9 +658,11 @@ function switchLanguage(langCode) {
             let idx = GAME_DATA['es'] ? GAME_DATA['es'].topicsMaster.indexOf(currentActiveTopic) : -1;
             const englishTopic = (idx !== -1 && GAME_DATA['en'].topicsMaster[idx]) ? GAME_DATA['en'].topicsMaster[idx] : currentActiveTopic;
 
+            window.currentActiveTopic = englishTopic;
+
             promptEl.innerHTML = `
                 <div style="font-size: 1.8rem; font-weight: bold; color: #ffd700; text-align: center; width: 100%; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">${englishTopic}</div>
-   `;
+            `;
         }
     }
     // ----------------------------------
@@ -1053,7 +1060,11 @@ function drawNextCombo() {
     if (comboDeck.length === 0) {
         comboDeck = generateDeck();
     }
-    if (comboDeck.length === 0) return { topic: "Ready", letter: "A" };
+    if (comboDeck.length === 0) {
+        window.currentActiveLetter = "A";
+        window.currentActiveTopic = "Ready";
+        return { topic: "Ready", letter: "A" };
+    }
 
     // Use deterministic seeded math if a Room Code is active, otherwise normal Math.random()
     const randVal = (window.activeRoomCode && window.activeRoomCode.length > 0)
@@ -1061,7 +1072,14 @@ function drawNextCombo() {
         : Math.random();
 
     const index = Math.floor(randVal * comboDeck.length);
-    return comboDeck.splice(index, 1)[0];
+    const chosenCombo = comboDeck.splice(index, 1)[0];
+
+    if (chosenCombo) {
+        window.currentActiveLetter = chosenCombo.letter;
+        window.currentActiveTopic = chosenCombo.topic;
+    }
+
+    return chosenCombo;
 }
 
 function stopEverything() {
@@ -1124,6 +1142,7 @@ function startNewRound() {
         playBtn.style.cursor = "not-allowed";
         // Ghost the ANSWERS button during an active round
     setAnswersButtonState(false);
+        closeAnswersModal();
     }
 
     // 4. Reset timer display
@@ -1199,34 +1218,37 @@ function startNewRound() {
         promptEl.style.alignItems = 'center';
         promptEl.style.justifyContent = 'center';
 
-        if (activeLang === 'es' && typeof GAME_DATA !== 'undefined' && GAME_DATA['en'] && GAME_DATA['es']) {
-            let idx = GAME_DATA['en'].topicsMaster ? GAME_DATA['en'].topicsMaster.indexOf(nextCard.topic) : -1;
-            if (idx === -1 && GAME_DATA['es'].topicsMaster) {
-                idx = GAME_DATA['es'].topicsMaster.indexOf(nextCard.topic);
-            }
+       if (activeLang === 'es' && typeof GAME_DATA !== 'undefined' && GAME_DATA['en'] && GAME_DATA['es']) {
+        let idx = GAME_DATA['en'].topicsMaster ? GAME_DATA['en'].topicsMaster.indexOf(nextCard.topic) : -1;
+        if (idx === -1 && GAME_DATA['es'].topicsMaster) {
+            idx = GAME_DATA['es'].topicsMaster.indexOf(nextCard.topic);
+        }
 
-            const spanishTopic = (idx !== -1 && GAME_DATA['es'].topicsMaster[idx])
-                ? GAME_DATA['es'].topicsMaster[idx]
-                : (nextCard.topicEs || nextCard.topic);
+        const spanishTopic = (idx !== -1 && GAME_DATA['es'].topicsMaster[idx])
+            ? GAME_DATA['es'].topicsMaster[idx]
+            : (nextCard.topicEs || nextCard.topic);
 
-            const englishTopic = (idx !== -1 && GAME_DATA['en'].topicsMaster[idx])
-                ? GAME_DATA['en'].topicsMaster[idx]
-                : (nextCard.topicEn || nextCard.topic);
+        const englishTopic = (idx !== -1 && GAME_DATA['en'].topicsMaster[idx])
+            ? GAME_DATA['en'].topicsMaster[idx]
+            : (nextCard.topicEn || nextCard.topic);
 
-            promptEl.innerHTML = `
-                <div style="font-size: 2.0rem; font-weight: bold; color: #ffd700; margin-bottom: 6px; text-align: center; width: 100%; text-shadow: 0 2px 4px rgba(0,0,0,0.6);">${spanishTopic}</div>
-                <div style="font-size: 1.5rem; color: #cbd5e1; opacity: 0.9; text-align: center; width: 100%;">(${englishTopic})</div>
-            `;
+        window.currentActiveTopic = spanishTopic;
 
-            if (typeof speakPrompt === 'function') {
-                speakPrompt(spanishTopic, englishTopic, nextCard.letter);
-            }
-        } else {
-            promptEl.innerHTML = `<div style="font-size: 2.0rem; font-weight: bold; color: #ffd700; margin-bottom: 6px; text-align: center; width: 100%;">${nextCard.topic}</div>`;
+        promptEl.innerHTML = `
+            <div style="font-size: 2.0rem; font-weight: bold; color: #ffd700; margin-bottom: 6px; text-align: center; width: 100%; text-shadow: 0 2px 4px rgba(0,0,0,0.6);">${spanishTopic}</div>
+            <div style="font-size: 1.5rem; color: #cbd5e1; opacity: 0.9; text-align: center; width: 100%;">(${englishTopic})</div>
+        `;
 
-            if (typeof speakPrompt === 'function') {
-                speakPrompt(nextCard.topic, '', nextCard.letter);
-            }
+        if (typeof speakPrompt === 'function') {
+            speakPrompt(spanishTopic, englishTopic, nextCard.letter);
+        }
+    } else {
+        window.currentActiveTopic = nextCard.topic;
+
+        promptEl.innerHTML = `<div style="font-size: 2.0rem; font-weight: bold; color: #ffd700; margin-bottom: 6px; text-align: center; width: 100%;">${nextCard.topic}</div>`;
+
+        if (typeof speakPrompt === 'function') {
+            speakPrompt(nextCard.topic, '', nextCard.letter);
         }
     }
 
@@ -1237,10 +1259,8 @@ function startNewRound() {
     if (typeof refreshAds === 'function') {
         refreshAds();
     }
-}
 
     isRoundActive = true;
-}
 
 // Helper function that forces iOS hardware open on tap
 function unlockIOSAudio() {
@@ -1283,7 +1303,95 @@ function setAnswersButtonState(enabled) {
     answersBtn.style.cursor = enabled ? "pointer" : "not-allowed";
     answersBtn.style.pointerEvents = enabled ? "auto" : "none";
 }
+let answersCache = null;
 
+async function loadAnswersData() {
+    if (answersCache) return answersCache;
+
+    try {
+        const res = await fetch('answers.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        answersCache = await res.json();
+        return answersCache;
+    } catch (err) {
+        console.error('Failed to load answers.json:', err);
+        return null;
+    }
+}
+
+function closeAnswersModal() {
+    const modal = document.getElementById('answersModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
+function openAnswersModal(answers, letter, topic, lang) {
+    const modal = document.getElementById('answersModal');
+    const titleEl = document.getElementById('answersModalTitle');
+    const promptEl = document.getElementById('answersModalPrompt');
+    const listEl = document.getElementById('answersModalList');
+    if (!modal || !listEl) return;
+
+    const isEs = lang === 'es';
+    if (titleEl) {
+        titleEl.textContent = isEs ? `Respuestas (${letter})` : `Answers (${letter})`;
+    }
+    if (promptEl) {
+        promptEl.textContent = topic || '';
+    }
+
+    listEl.innerHTML = '';
+    if (Array.isArray(answers) && answers.length > 0) {
+        answers.slice(0, 5).forEach((item) => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            listEl.appendChild(li);
+        });
+    } else {
+        const li = document.createElement('li');
+        li.textContent = isEs
+            ? 'No hay respuestas guardadas para esta combinación.'
+            : 'No saved answers for this combination yet.';
+        listEl.appendChild(li);
+    }
+
+    modal.style.display = 'flex';
+}
+
+async function handleAnswersClick() {
+    if (typeof isRoundActive !== 'undefined' && isRoundActive) return;
+
+    const lang = window.currentLang || (typeof currentLang !== 'undefined' ? currentLang : 'en');
+    const letter = window.currentActiveLetter;
+    const topic = window.currentActiveTopic;
+    if (!letter || !topic) return;
+
+    const data = await loadAnswersData();
+    const list = data?.[lang]?.[letter]?.[topic];
+    const topFive = Array.isArray(list) ? list.slice(0, 5) : [];
+
+    openAnswersModal(topFive, letter, topic, lang);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const answersBtn = document.getElementById('answersBtn') || document.getElementById('showAnswersBtn');
+    if (answersBtn) {
+        answersBtn.addEventListener('click', handleAnswersClick);
+    }
+
+    const closeBtn = document.getElementById('closeAnswersModalBtn');
+    const doneBtn = document.getElementById('doneAnswersModalBtn');
+    const modal = document.getElementById('answersModal');
+
+    if (closeBtn) closeBtn.addEventListener('click', closeAnswersModal);
+    if (doneBtn) doneBtn.addEventListener('click', closeAnswersModal);
+    if (modal) {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeAnswersModal();
+        });
+    }
+});
 // ==========================================
 // 6. ANNOUNCER & TIMER ENGINE (Bulletproof iOS Fallback)
 // ==========================================
