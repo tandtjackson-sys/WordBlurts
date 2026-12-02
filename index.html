@@ -1480,6 +1480,9 @@ footer {
 <div class="letter-display" id="letterDisplay">-</div>
 <div class="timer" id="timerDisplay">15</div>
 <button class="play-btn" id="playBtn" onclick="if(isDailyMode){ if(initDailyMode()){ playRound(); } } else { playRound(); }">PLAY!</button>
+<button type="button" id="answersBtn" class="rules-toggle-btn" disabled style="opacity: 0.35; cursor: not-allowed; pointer-events: none; margin-top: 10px;">
+    💡 Answers
+</button>
 </main>
 <!-- SCOREBOARD -->
             <section class="scoreboard" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 14px 0;">
@@ -1743,6 +1746,6 @@ footer {
 </div>
 
     <!-- MAIN SCRIPT TAG -->
-    <script src="script.js?v=10.20"></script>
+    <script src="script.js?v=10.21"></script>
 </body>
 </html>
