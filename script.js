@@ -38,6 +38,7 @@ const translations = {
 // Keep a global reference so iOS Safari doesn't garbage-collect the voice mid-stream
 window.activeUtterance = null;
 window.currentLang = localStorage.getItem("wordblurts_lang") === "es" ? "es" : "en";
+
 function speakGameText(text) {
     if (!('speechSynthesis' in window)) {
         console.log("Speech synthesis not supported in this browser.");
@@ -48,9 +49,9 @@ function speakGameText(text) {
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
-    
+
     // 2. Dynamically set language (es-MX for Spanish, en-US for English)
-    utterance.lang = (currentLang === 'es') ? 'es-MX' : 'en-US';
+    utterance.lang = ((window.currentLang || currentLang) === 'es') ? 'es-MX' : 'en-US';
     utterance.rate = 1.1;  // Snappy pacing for gameplay
     utterance.pitch = 1.0;
 
@@ -61,7 +62,7 @@ function speakGameText(text) {
     utterance.onend = () => {
         window.activeUtterance = null;
     };
-    
+
     utterance.onerror = (e) => {
         console.log("Speech error on iOS:", e);
         window.activeUtterance = null;
@@ -139,9 +140,9 @@ window.toggleFullScreen = function() {
     }
 };
 
-
 document.addEventListener('fullscreenchange', updateFullscreenBtnText);
 document.addEventListener('webkitfullscreenchange', updateFullscreenBtnText);
+
 // ==========================================
 // 1. GAME DATA & LOCALIZATION STORE
 // ==========================================
@@ -179,7 +180,7 @@ const GAME_DATA = {
             "Something soft!", "Something heavy!"
         ]
     },
-es: {
+    es: {
         code: "es-MX",
         lettersMaster: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "L", "M", "N", "P", "R", "S", "T", "V", "Z"],
         topicsMaster: [
@@ -245,6 +246,7 @@ let dailyResultsArray = [];
 let dailyStartTime = null;
 let countdownInterval = null;
 let comboDeck = [];
+
 function getComboStorageKey(lang = currentLang) {
     return `wb_combo_deck_${lang}`;
 }
@@ -313,6 +315,7 @@ function syncLanguageDeck(lang) {
         comboDeck = [];
     }
 }
+
 // ==========================================
 // 2. SYNTHESIZED AUDIO ENGINE
 // ==========================================
@@ -339,7 +342,8 @@ class GameAudioEngine {
         this.noise = null;
         this.muted = false;
     }
-       unlock() {
+
+    unlock() {
         if (!this.ctx) {
             const Ctx = window.AudioContext || window.webkitAudioContext;
             this.ctx = new Ctx({ latencyHint: "interactive" });
@@ -372,14 +376,15 @@ class GameAudioEngine {
             source.start(0);
         } catch (e) {}
     }
-    stopAll() {
 
+    stopAll() {
         const when = this.ctx ? this.ctx.currentTime : 0;
         for (const voice of this.voices) {
             try { voice.stop(when); } catch (e) {}
         }
         this.voices = [];
     }
+
     playSting() {
         const ctx = this.ctx;
         const dest = this.sfx;
@@ -400,6 +405,7 @@ class GameAudioEngine {
             osc.stop(t + decay + 0.05);
         });
     }
+
     layerDrone(ctx, t0, end, dest, track) {
         const make = (freq0, freq1, type, gain, detune) => {
             const osc = ctx.createOscillator();
@@ -424,6 +430,7 @@ class GameAudioEngine {
         make(D2, A2, "sawtooth", 0.16, 9);
         make(A2, D3, "triangle", 0.12, 0);
     }
+
     layerHeartbeat(ctx, t0, end, dest, track) {
         let t = 0.12;
         let interval = 0.78;
@@ -447,6 +454,7 @@ class GameAudioEngine {
             interval = Math.max(0.11, interval * 0.9);
         }
     }
+
     layerOstinato(ctx, t0, end, dest, track) {
         const scale = [D3, F3, A3, C4, D4, F4, A4, D5];
         const pattern = [0, 2, 1, 2, 0, 3, 2, 4];
@@ -479,6 +487,7 @@ class GameAudioEngine {
             step = Math.max(0.07, step * 0.94);
         }
     }
+
     layerRiser(ctx, t0, end, dest, track) {
         if (!this.noise) return;
         const start = t0 + 3.2;
@@ -502,6 +511,7 @@ class GameAudioEngine {
 }
 
 const gameAudio = new GameAudioEngine();
+let speed = 2.5;
 
 function playSlideUp() {
     gameAudio.unlock();
@@ -545,7 +555,6 @@ if (canvas) {
     const ctx = canvas.getContext('2d');
     let stars = [];
     const numStars = 1000;
-    let speed = 2.5;
     function resizeCanvas() {
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
@@ -635,17 +644,14 @@ function switchLanguage(langCode) {
 
     // --- INSTANT UI LANGUAGE UPDATE ---
     const promptEl = document.getElementById('promptDisplay') || document.getElementById('topic-display') || document.getElementById('topic');
-    if (promptEl && typeof currentActiveTopic !== 'undefined' && currentActiveTopic) {
-  // --- INSTANT UI LANGUAGE UPDATE ---
-    const promptEl = document.getElementById('promptDisplay') || document.getElementById('topic-display') || document.getElementById('topic');
-    if (promptEl && typeof currentActiveTopic !== 'undefined' && currentActiveTopic) {
+    const activeTopic = window.currentActiveTopic || (typeof currentActiveTopic !== 'undefined' ? currentActiveTopic : '');
+    if (promptEl && activeTopic) {
         if (activeLang === 'es' && GAME_DATA['en'] && GAME_DATA['es']) {
-            // Find matching index whether currentActiveTopic is currently English or Spanish
-            let idx = GAME_DATA['en'].topicsMaster.indexOf(currentActiveTopic);
-            if (idx === -1) idx = GAME_DATA['es'].topicsMaster.indexOf(currentActiveTopic);
+            let idx = GAME_DATA['en'].topicsMaster.indexOf(activeTopic);
+            if (idx === -1) idx = GAME_DATA['es'].topicsMaster.indexOf(activeTopic);
 
-            const englishTopic = (idx !== -1 && GAME_DATA['en'].topicsMaster[idx]) ? GAME_DATA['en'].topicsMaster[idx] : currentActiveTopic;
-            const spanishTopic = (idx !== -1 && GAME_DATA['es'].topicsMaster[idx]) ? GAME_DATA['es'].topicsMaster[idx] : currentActiveTopic;
+            const englishTopic = (idx !== -1 && GAME_DATA['en'].topicsMaster[idx]) ? GAME_DATA['en'].topicsMaster[idx] : activeTopic;
+            const spanishTopic = (idx !== -1 && GAME_DATA['es'].topicsMaster[idx]) ? GAME_DATA['es'].topicsMaster[idx] : activeTopic;
 
             window.currentActiveTopic = spanishTopic;
 
@@ -654,9 +660,8 @@ function switchLanguage(langCode) {
                 <div style="font-size: 1.5rem; color: #cbd5e1; opacity: 0.9; text-align: center; width: 100%;">(${englishTopic})</div>
             `;
         } else {
-            // Switching back to English: translate if currentActiveTopic is in Spanish
-            let idx = GAME_DATA['es'] ? GAME_DATA['es'].topicsMaster.indexOf(currentActiveTopic) : -1;
-            const englishTopic = (idx !== -1 && GAME_DATA['en'].topicsMaster[idx]) ? GAME_DATA['en'].topicsMaster[idx] : currentActiveTopic;
+            let idx = GAME_DATA['es'] ? GAME_DATA['es'].topicsMaster.indexOf(activeTopic) : -1;
+            const englishTopic = (idx !== -1 && GAME_DATA['en'].topicsMaster[idx]) ? GAME_DATA['en'].topicsMaster[idx] : activeTopic;
 
             window.currentActiveTopic = englishTopic;
 
@@ -718,7 +723,6 @@ function updateStaticUI() {
         langToggleBtn.innerHTML = isEs ? "<span>🇺🇸 English</span>" : "<span>🇪🇸 Español</span>";
     }
 
-
     // Translate Prompt Area if no active round has started yet
     const promptEl = document.getElementById('promptDisplay') || document.getElementById('topic-display') || document.getElementById('topic');
     if (promptEl && (!window.currentActiveTopic)) {
@@ -729,15 +733,13 @@ function updateStaticUI() {
         `;
     }
 
-
     // Translate Rules Card (with default hidden display fix)
     const rulesCard = document.getElementById('rulesCard');
     if (rulesCard) {
-        // Ensure it's hidden by default if style wasn't set in HTML
         if (!rulesCard.style.display) {
             rulesCard.style.display = 'none';
         }
-        
+
         if (isEs) {
             rulesCard.innerHTML = `
                 <h3 style="color: #ffd700; margin-top: 0; margin-bottom: 12px; font-size: 1.3rem;">Cómo Jugar</h3>
@@ -769,7 +771,6 @@ function updateStaticUI() {
     if (footerTeachers) footerTeachers.textContent = isEs ? 'Para maestros' : 'For Teachers';
     if (footerPrivacy) footerPrivacy.textContent = isEs ? 'Política de privacidad' : 'Privacy Policy';
     if (footerAds) footerAds.textContent = isEs ? 'Configuración de anuncios' : 'Ad Settings';
-
 
     // Translate SEO About Section (Bottom of Page)
     const about1 = document.getElementById('about-section-1');
@@ -925,7 +926,6 @@ function toggleRules() {
     const rulesCard = document.getElementById('rulesCard');
     if (!rulesCard) return;
 
-    // Check its current display state (fallback to computed style if needed)
     const currentDisplay = rulesCard.style.display || window.getComputedStyle(rulesCard).display;
 
     if (currentDisplay === 'none' || currentDisplay === '') {
@@ -976,7 +976,6 @@ function generateDeck() {
     return deck;
 }
 
-
 // ==========================================
 // ROOM CODE SEEDED MULTIPLAYER ENGINE
 // ==========================================
@@ -1023,13 +1022,12 @@ window.setRoomCode = function(code) {
         comboDeck = generateDeck();
     }
 
-      // Keep browser URL bar clean without polluting history with ?code=
+    // Keep browser URL bar clean without polluting history with ?code=
     const url = new URL(window.location.origin + "/");
     window.history.replaceState({}, '', url);
 
     return clean;
 };
-
 
 window.generateRandomRoomCode = function() {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // Omitted I and O to prevent confusion
@@ -1101,7 +1099,7 @@ if (typeof window.isTransitioning === 'undefined') {
 }
 
 function playRound() {
-    // 🔓 Unlock iOS audio synchronously on the exact user click/touch gesture
+    // Unlock iOS audio synchronously on the exact user click/touch gesture
     unlockIOSAudio();
     startNewRound();
 }
@@ -1141,7 +1139,7 @@ function startNewRound() {
         playBtn.style.opacity = "0.5";
         playBtn.style.cursor = "not-allowed";
         // Ghost the ANSWERS button during an active round
-    setAnswersButtonState(false);
+        setAnswersButtonState(false);
         closeAnswersModal();
     }
 
@@ -1208,7 +1206,7 @@ function startNewRound() {
         }
     }
 
-  // 7. Update UI displays for topic and letter
+    // 7. Update UI displays for topic and letter
     const promptEl = document.getElementById('promptDisplay') || document.getElementById('topic-display') || document.getElementById('topic');
     const letterEl = document.getElementById('letterDisplay') || document.getElementById('letter-display') || document.getElementById('letter');
     const lang = (typeof activeLang !== 'undefined' && activeLang) ? activeLang : (window.currentLang || 'en');
@@ -1263,6 +1261,8 @@ function startNewRound() {
     }
 
     isRoundActive = true;
+}
+
 function unlockIOSAudio() {
     if (typeof gameAudio !== 'undefined' && typeof gameAudio.unlock === 'function') {
         gameAudio.unlock();
@@ -1279,7 +1279,7 @@ function unlockIOSAudio() {
         });
     }
 
- // Also wake up iOS SpeechSynthesis on the direct tap gesture
+    // Also wake up iOS SpeechSynthesis on the direct tap gesture
     if ('speechSynthesis' in window) {
         try {
             window.speechSynthesis.cancel();
@@ -1303,6 +1303,7 @@ function setAnswersButtonState(enabled) {
     answersBtn.style.cursor = enabled ? "pointer" : "not-allowed";
     answersBtn.style.pointerEvents = enabled ? "auto" : "none";
 }
+
 let answersCache = null;
 
 async function loadAnswersData() {
@@ -1392,14 +1393,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
 // ==========================================
 // 6. ANNOUNCER & TIMER ENGINE (Bulletproof iOS Fallback)
 // ==========================================
 
-window.activeUtterance = null; // Prevents iOS Safari from garbage-collecting speech mid-sentence
+window.activeUtterance = null;
 
 function speakPrompt(primaryTopic, secondaryTopic, letter) {
-    // 1. Immediately ensure Web Audio is unlocked on tap
     if (typeof gameAudio !== 'undefined' && typeof gameAudio.unlock === 'function') {
         gameAudio.unlock();
     }
@@ -1414,26 +1415,18 @@ function speakPrompt(primaryTopic, secondaryTopic, letter) {
         let langCode = (window.currentLang === 'es') ? 'es-MX' : 'en-US';
 
         if (window.currentLang === 'es') {
-            fullAnnouncement = isDesktopBrowser
-                ? `${primaryTopic}${sec}. Letra: ${letter}... ¡Dilo ya!`
-                : `${primaryTopic}${sec}. Letra: ${letter}... ¡Dilo ya!`;
+            fullAnnouncement = `${primaryTopic}${sec}. Letra: ${letter}... ¡Dilo ya!`;
         } else {
-            fullAnnouncement = isDesktopBrowser
-                ? `${primaryTopic}${sec}. Starting with the letter: ${letter}... Blurt it out!`
-                : `${primaryTopic}${sec}. Starting with the letter: ${letter}... Blurt it out!`;
+            fullAnnouncement = `${primaryTopic}${sec}. Starting with the letter: ${letter}... Blurt it out!`;
         }
 
         const utterance = new SpeechSynthesisUtterance(fullAnnouncement);
         window.activeUtterance = utterance;
         utterance.lang = langCode;
+        utterance.volume = 0.7;
+        utterance.rate = isDesktopBrowser ? 1.3 : 0.98;
 
-        // --- SPEECH SPEED & VOLUME POLISH ---
-        utterance.volume = 0.7; // 30% quieter to prevent speakerphone echo
-        utterance.rate = isDesktopBrowser ? 1.3 : 0.98; // Snappy without sounding rushed
-        // ------------------------------------
-
-        // Robust voice assignment with desktop fallback
-       let hasSpoken = false;
+        let hasSpoken = false;
 
         const assignVoiceAndSpeak = () => {
             if (hasSpoken) return;
@@ -1482,7 +1475,6 @@ function speakPrompt(primaryTopic, secondaryTopic, letter) {
             }
         };
 
-        // Ensure voices are loaded (Chrome/Edge fire 'voiceschanged' asynchronously)
         if (window.speechSynthesis.getVoices().length > 0) {
             assignVoiceAndSpeak();
         } else {
@@ -1492,24 +1484,20 @@ function speakPrompt(primaryTopic, secondaryTopic, letter) {
             };
             window.speechSynthesis.addEventListener('voiceschanged', onVoicesReady);
 
-            // Failsafe if voiceschanged never fires
             setTimeout(() => {
                 window.speechSynthesis.removeEventListener('voiceschanged', onVoicesReady);
                 assignVoiceAndSpeak();
             }, 100);
         }
-
     } else {
         triggerGameStart();
     }
 }
 
-
-// Helper function to handle the green flash and startTimer cleanly
 function triggerGameStart() {
     const mainContainer = document.querySelector('.game-card') || document.querySelector('.prompt-box') || document.querySelector('main') || document.querySelector('.container');
     if (mainContainer) {
-        mainContainer.style.borderColor = "#10b981"; // Vibrant green
+        mainContainer.style.borderColor = "#10b981";
         mainContainer.style.boxShadow = "0 0 40px #10b981, inset 0 0 25px #10b981";
         setTimeout(() => {
             if (mainContainer.style.borderColor === "rgb(16, 185, 129)" || mainContainer.style.borderColor === "#10b981") {
@@ -1533,7 +1521,6 @@ function startTimer() {
         countdownInterval = null;
     }
 
-    // Clear any leftover flash/red timeouts from the previous round
     if (Array.isArray(window.redFlashTimers)) {
         window.redFlashTimers.forEach(id => clearTimeout(id));
         window.redFlashTimers = [];
@@ -1570,7 +1557,6 @@ function startTimer() {
         }
     };
 
-    // Reset timer text styles and start with steady green light
     if (timerEl) {
         timerEl.innerText = String(durationSec);
         timerEl.style.color = "";
@@ -1580,7 +1566,6 @@ function startTimer() {
     }
     applyGreenSteady();
 
-    // Start the Web Audio tension track (drone, heartbeat, ostinato, riser)
     if (typeof gameAudio !== 'undefined' && gameAudio && gameAudio.ctx) {
         gameAudio.unlock();
         gameAudio.stopAll();
@@ -1600,7 +1585,6 @@ function startTimer() {
     let lastDisplayedSec = durationSec;
     let lastSingleFlashSec = null;
 
-    // Check every 100ms using Date.now() so iOS backgrounding/throttling never slows the clock
     countdownInterval = setInterval(() => {
         const remainingMs = endTimeMs - Date.now();
         const remainingSec = Math.max(0, Math.ceil(remainingMs / 1000));
@@ -1612,23 +1596,19 @@ function startTimer() {
             }
         }
 
-        // Steady green until yellow begins flashing at 5 seconds
         if (remainingMs > 0 && remainingSec > 5) {
             applyGreenSteady();
         } else if (remainingMs > 0 && (remainingSec === 5 || remainingSec === 4)) {
-            // Yellow flashes once on second 5 and once on second 4
             if (lastSingleFlashSec !== remainingSec) {
                 lastSingleFlashSec = remainingSec;
                 setYellowFlash(true);
                 window.redFlashTimers.push(setTimeout(() => setYellowFlash(false), 350));
             }
         } else if (remainingMs > 0 && remainingSec <= 3 && remainingSec >= 1) {
-            // Yellow flashes twice per second (250ms on / 250ms off) starting at 3
             const isPulseOn = Math.floor(remainingMs / 250) % 2 === 0;
             setYellowFlash(isPulseOn);
         }
 
-        // Time's Up (0): Flash Red 3 times at twice per second (250ms on / 250ms off = 1500ms), then stay steady red
         if (remainingMs <= 0) {
             clearInterval(countdownInterval);
             countdownInterval = null;
@@ -1651,7 +1631,6 @@ function startTimer() {
                 }
             };
 
-            // 3 flashes at 2 per second (each flash = 250ms ON + 250ms OFF = 500ms; 3 flashes = 1500ms)
             const flashStepMs = 250;
             for (let i = 0; i < 3; i++) {
                 const onAt = i * flashStepMs * 2;
@@ -1660,7 +1639,6 @@ function startTimer() {
                 window.redFlashTimers.push(setTimeout(() => setRedFlash(false), offAt));
             }
 
-            // Settle into steady red glow right after the 3rd flash finishes at 1500ms
             window.redFlashTimers.push(setTimeout(() => {
                 if (timerEl) {
                     timerEl.style.color = "#ef4444";
@@ -1673,7 +1651,6 @@ function startTimer() {
                 }
             }, 1500));
 
-            // Stop tension layers and play the final sting/buzzer
             if (typeof gameAudio !== 'undefined' && gameAudio) {
                 gameAudio.stopAll();
                 if (typeof gameAudio.playSting === 'function') {
@@ -1681,7 +1658,6 @@ function startTimer() {
                 }
             }
 
-            // Re-enable PLAY button for the next round (or switch to FINISH after Round 10)
             const playBtn = document.getElementById('playBtn') || document.getElementById('start-btn');
             if (playBtn) {
                 playBtn.disabled = false;
@@ -1697,12 +1673,10 @@ function startTimer() {
                 }
             }
 
-            // Unghost the ANSWERS button once the round timer expires
             setAnswersButtonState(true);
         }
     }, 100);
 }
-
 
 // ==========================================
 // 7b. DAILY & CHALLENGE MODE ENGINE
@@ -1751,7 +1725,6 @@ function getDailyPrompts() {
     const catList = (typeof topicsMaster !== 'undefined' && topicsMaster.length) ? topicsMaster : CATEGORIES;
     const letList = (typeof lettersMaster !== 'undefined' && lettersMaster.length) ? lettersMaster : LETTERS;
 
-    // Mix seed bits thoroughly so consecutive days produce completely different sequences
     let s = (Number(seed) || 1) >>> 0;
     s = Math.imul(s ^ (s >>> 16), 0x85ebca6b) >>> 0;
     s = Math.imul(s ^ (s >>> 13), 0xc2b2ae35) >>> 0;
@@ -1764,7 +1737,6 @@ function getDailyPrompts() {
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     }
 
-    // Copy and Fisher-Yates shuffle both lists so no topic or letter repeats in a 10-round game
     const shuffledCats = [...catList];
     const shuffledLets = [...letList];
     for (let i = shuffledCats.length - 1; i > 0; i--) {
@@ -1785,7 +1757,6 @@ function getDailyPrompts() {
     }
     return { prompts, dateStr };
 }
-
 
 // ==========================================
 // DAILY MODE & SCOREBOARD LOGIC
@@ -1819,13 +1790,12 @@ function restoreClassicScoreboxes() {
 }
 
 function setGameMode(mode) {
-    const team2Card = document.querySelector('.team-score-card:nth-child(2)'); // Target Team 2 scoreboard card
+    const team2Card = document.querySelector('.team-score-card:nth-child(2)');
 
     if (mode === 'daily') {
         isDailyMode = true;
         window.isDailyMode = true;
 
-        // Hide Team 2 card in Daily mode for a clean solo layout
         if (team2Card) team2Card.style.display = 'none';
 
         if (typeof initDailyMode === 'function') {
@@ -1848,8 +1818,6 @@ function setGameMode(mode) {
         isDailyMode = false;
         window.isDailyMode = false;
 
-
-        // Restore Team 2 card and scoring boxes for Classic mode
         restoreClassicScoreboxes();
 
         const randomBtn = document.getElementById('randomModeBtn');
@@ -1868,8 +1836,6 @@ function syncYesterdayBlurtsButton() {
         btn.style.setProperty('display', 'none', 'important');
         return;
     }
-
-  
 
     const activeLang =
         (typeof window !== 'undefined' && window.currentLang) ||
@@ -1918,6 +1884,7 @@ function syncYesterdayBlurtsButton() {
         }
     };
 }
+
 function initDailyMode() {
     const status = getDailyStatus();
     if (status.isCompletedToday && !getURLSeed()) {
@@ -1930,7 +1897,7 @@ function initDailyMode() {
 
     isDailyMode = true;
     window.isDailyMode = true;
-    window.dailyCurrentIndex = 0; // Starts at index 0 for Round 1
+    window.dailyCurrentIndex = 0;
 
     const urlSeed = getURLSeed();
     if (urlSeed) {
@@ -1941,7 +1908,7 @@ function initDailyMode() {
     }
 
     dailyCurrentIndex = 0;
-    window.dailyRoundAnswers = {}; // Stores answers per round index: { 0: "toaster", 1: "tennis" }
+    window.dailyRoundAnswers = {};
     dailyResultsArray = [];
     dailyStartTime = null;
 
@@ -1970,7 +1937,6 @@ function initDailyMode() {
     return true;
 }
 
-
 function handleDailyCompletion() {
     isRoundActive = false;
     stopEverything();
@@ -1990,13 +1956,12 @@ function handleDailyCompletion() {
         letterEl.innerText = "★";
     }
 
-   const saveBtn = document.getElementById('saveDailyScoreBtn');
+    const saveBtn = document.getElementById('saveDailyScoreBtn');
     if (saveBtn) {
         saveBtn.addEventListener('click', () => {
             const scoreEl = document.getElementById('team1Score') || document.getElementById('scoreDisplay');
             const finalScore = parseInt(scoreEl ? scoreEl.innerText : "0", 10) || 0;
-            
-            // Bundle final round answers into an array aligned with dailyResultsArray
+
             const finalAnswersArray = [];
             for (let i = 0; i < 10; i++) {
                 finalAnswersArray.push(window.dailyRoundAnswers && window.dailyRoundAnswers[i] ? window.dailyRoundAnswers[i] : "");
@@ -2099,7 +2064,6 @@ function showDailyResults(totalScore, streak, resultsArray) {
         : Math.min(10, totalAnswers);
     const streakVal = parseInt(localStorage.getItem(STORAGE_KEYS.STREAK) || streak || '1', 10);
 
-    // Determine the day's date string (Eastern Time, U.S.A.) for spoiler lock tracking
     const todayEasternStr = getEasternDateStr();
     let savedGameDateStr = todayEasternStr;
     try {
@@ -2114,12 +2078,10 @@ function showDailyResults(totalScore, streak, resultsArray) {
         savedGameDateStr = todayEasternStr;
     }
 
-    // Persist locked round answers + dateStr immediately on open
     const lockedAnswers = Array.isArray(resultsArray) && resultsArray.length === 10
         ? resultsArray.map(v => (typeof v === 'string' ? v : ''))
         : buildLockedAnswersArray();
 
-    // Build Spoiler-Free 10-Square Emoji Matrix from '+' presses per round (0..9)
     let emojiRow = "";
     if (Array.isArray(window.dailyRoundScored) && window.dailyRoundScored.some(Boolean)) {
         emojiRow = Array.from({ length: 10 }, (_, idx) => (window.dailyRoundScored[idx] ? "🟩" : "🟨")).join("");
@@ -2143,7 +2105,6 @@ function showDailyResults(totalScore, streak, resultsArray) {
         ? `⚔️ ¡Conseguí ${totalAnswers} respuestas (${roundsScored}/10 rondas) en el Blurts Diario de hoy! ¿Puedes superar mi puntuación?\nJuega gratis en WordBlurts.com`
         : `⚔️ I scored ${totalAnswers} answers (${roundsScored}/10 rounds) in today's Daily Blurts! Can you beat my score?\nPlay for free at WordBlurts.com`;
 
-    // Update DOM Stats: Total Correct Answers primary, Rounds Scored secondary
     const scoreEl = document.getElementById('res-score');
     if (scoreEl) {
         scoreEl.innerHTML = `${totalAnswers} <span style="font-size: 0.72em; opacity: 0.85;">(${roundsScored}/10)</span>`;
@@ -2157,7 +2118,6 @@ function showDailyResults(totalScore, streak, resultsArray) {
     const streakEl = document.getElementById('res-streak');
     if (streakEl) streakEl.textContent = `🔥 ${streakVal}`;
 
-    // Keep all 10 emoji squares on a single crisp line
     const emojiEl = document.getElementById('emoji-grid-display');
     if (emojiEl) {
         emojiEl.textContent = emojiRow;
@@ -2171,7 +2131,6 @@ function showDailyResults(totalScore, streak, resultsArray) {
     const modalCard = modal.querySelector('.modal-card');
     const shareResultsBtn = document.getElementById('share-results-btn');
 
-    // Optional topic breakdown and round-locked answer review list inside modal
     let breakdownContainer = document.getElementById('daily-breakdown-container');
     if (!breakdownContainer && modalCard && shareResultsBtn) {
         breakdownContainer = document.createElement('div');
@@ -2204,7 +2163,6 @@ function showDailyResults(totalScore, streak, resultsArray) {
         });
         breakdownContainer.innerHTML = breakdownHTML;
 
-        // Save each input strictly to its own round index (0..9) without shifting
         breakdownContainer.querySelectorAll('.round-answer-input').forEach(input => {
             input.oninput = (e) => {
                 const rIdx = parseInt(e.target.getAttribute('data-round'), 10);
@@ -2227,10 +2185,8 @@ function showDailyResults(totalScore, streak, resultsArray) {
                 );
             };
         });
+    }
 
-        }
-
-    // Spoiler-locked "Share Your Blurts!" button + live countdown to Midnight, Eastern Time, U.S.A.
     let shareBlurtsWrap = document.getElementById('share-your-blurts-wrap');
     if (!shareBlurtsWrap && modalCard) {
         shareBlurtsWrap = document.createElement('div');
@@ -2283,7 +2239,6 @@ function showDailyResults(totalScore, streak, resultsArray) {
     syncSpoilerLockState();
     window.blurtCountdownInterval = setInterval(syncSpoilerLockState, 1000);
 
-    // Make the completion modal and everything inside it larger & easier to read
     modal.style.padding = '20px';
     const card = modal.querySelector('.modal-card');
     if (card) {
@@ -2366,7 +2321,6 @@ function showDailyResults(totalScore, streak, resultsArray) {
 
     modal.style.display = 'flex';
 
-    // Wire Close/Dismiss Logic
     const closeBtn = document.getElementById('close-modal-btn');
     if (closeBtn) {
         closeBtn.onclick = () => {
@@ -2382,7 +2336,6 @@ function showDailyResults(totalScore, streak, resultsArray) {
         }
     };
 
-    // Share Results Button Logic (Spoiler-safe summary)
     const shareBtn = document.getElementById('share-results-btn');
     if (shareBtn) {
         shareBtn.onclick = async () => {
@@ -2405,7 +2358,6 @@ function showDailyResults(totalScore, streak, resultsArray) {
         };
     }
 
-    // Share Your Blurts! Button Logic (Includes saved gameplay Blurts once unlocked after midnight ET)
     if (shareBlurtsBtn) {
         shareBlurtsBtn.onclick = async () => {
             if (shareBlurtsBtn.disabled) return;
@@ -2444,7 +2396,6 @@ function showDailyResults(totalScore, streak, resultsArray) {
         };
     }
 
-    // Challenge a Friend Button Logic
     const challengeBtn = document.getElementById('challenge-friend-btn');
     if (challengeBtn) {
         challengeBtn.onclick = async () => {
@@ -2453,8 +2404,7 @@ function showDailyResults(totalScore, streak, resultsArray) {
                     await navigator.share({
                         title: isEs ? 'Reto - Word Blurts!' : 'Challenge - Word Blurts!',
                         text: challengeText,
-
-                                                url: 'https://wordblurts.com'
+                        url: 'https://wordblurts.com'
                     });
                 } catch (err) {
                     console.log("Challenge dismissed or failed:", err);
@@ -2475,7 +2425,7 @@ function showDailyResults(totalScore, streak, resultsArray) {
 function triggerInterstitialAd() {
     if (window.googletag && googletag.apiReady) {
         googletag.cmd.push(function() {
-            googletag.display('interstitial-ad-slot'); 
+            googletag.display('interstitial-ad-slot');
         });
     }
 }
@@ -2539,7 +2489,6 @@ function adjustScore(team, delta) {
                     };
                 }
             }
-
         } else if (delta < 0 && current > 0) {
             if (typeof playSlideDown === 'function') {
                 playSlideDown();
@@ -2580,7 +2529,7 @@ function resetGameState() {
         isRoundActive = false;
     }
 
-       const playBtn = document.getElementById('playBtn') || document.getElementById('start-btn');
+    const playBtn = document.getElementById('playBtn') || document.getElementById('start-btn');
     if (playBtn) {
         playBtn.disabled = false;
         playBtn.style.opacity = "1";
@@ -2603,7 +2552,6 @@ function resetGameState() {
         syncYesterdayBlurtsButton();
     }
 }
-
 
 function initWordBlurts() {
     const savedLang = localStorage.getItem("wordblurts_lang") || "en";
@@ -2672,7 +2620,6 @@ function initWordBlurts() {
 }
 
 initWordBlurts();
-
 
 // ==========================================
 // 10. PWA INSTALL PROMPT & SERVICE WORKER
@@ -2743,7 +2690,7 @@ if (typeof applyRoomBarLanguage === 'function') {
 
 function applyWordBlurtsFixes() {
     const dailyBtn = document.getElementById('daily-mode-btn') || document.getElementById('dailyModeBtn') || document.querySelector('[data-mode="daily"]');
-    const isDaily = (typeof isDailyMode !== 'undefined' && Boolean(isDailyMode)) || 
+    const isDaily = (typeof isDailyMode !== 'undefined' && Boolean(isDailyMode)) ||
                     (typeof window.isDailyMode !== 'undefined' && Boolean(window.isDailyMode)) ||
                     (dailyBtn && (dailyBtn.classList.contains('active') || dailyBtn.getAttribute('aria-pressed') === 'true'));
 
