@@ -4,13 +4,13 @@ const translations = {
         aboutText: "📖 About",
         fullscreenText: "🖵 Fullscreen",
         randomModeBtn: "✨ Classic",
-        dailyModeBtn: "📅 Daily Blurts",
+        dailyModeBtn: "📅 Daily Shouts",
         toggleRoomBarBtn: "📡 Party / Stream Room Code",
         playBtn: "PLAY!",
         team1Label: "Player / Team 1",
         team2Label: "Player / Team 2",
         resetBtn: "Reset Scores",
-        footerCopyright: "© 2026 Word Blurts! All rights reserved.",
+        footerCopyright: "© 2026 ShoutWords! All rights reserved.",
         footerAbout: "About",
         footerTeachers: "For Teachers",
         footerPrivacy: "Privacy Policy",
@@ -21,13 +21,13 @@ const translations = {
         aboutText: "📖 Acerca de",
         fullscreenText: "🖵 Pantalla completa",
         randomModeBtn: "✨ Clásico",
-        dailyModeBtn: "📅 Blurts Diarios",
+        dailyModeBtn: "📅 Gritos Diarios",
         toggleRoomBarBtn: "📡 Código de Sala / Stream",
         playBtn: "¡JUGAR!",
         team1Label: "Jugador / Equipo 1",
         team2Label: "Jugador / Equipo 2",
         resetBtn: "Reiniciar marcador",
-        footerCopyright: "© 2026 Word Blurts! Todos los derechos reservados.",
+        footerCopyright: "© 2026 ¡GritaPalabras! Todos los derechos reservados.",
         footerAbout: "Acerca de",
         footerTeachers: "Para docentes",
         footerPrivacy: "Política de privacidad",
@@ -717,7 +717,7 @@ function updateStaticUI() {
     const langToggleBtn = document.getElementById("lang-toggle-btn");
 
     if (startBtn) {
-        startBtn.textContent = isEs ? "¡JUGAR!" : "PLAY";
+        startBtn.textContent = isEs ? "¡JUGAR!" : "PLAY!";
     }
     if (langToggleBtn) {
         langToggleBtn.innerHTML = isEs ? "<span>🇺🇸 English</span>" : "<span>🇪🇸 Español</span>";
@@ -744,17 +744,17 @@ function updateStaticUI() {
             rulesCard.innerHTML = `
                 <h3 style="color: #ffd700; margin-top: 0; margin-bottom: 12px; font-size: 1.3rem;">Cómo Jugar</h3>
                 <p style="margin-bottom: 10px; line-height: 1.5;"><strong>1. Comenzar:</strong> Presiona <kbd>PLAY</kbd>, <kbd>Enter</kbd> o la barra espaciadora para obtener un tema y una letra. ¡Los jugadores deben acordar cuántos puntos alcanzar antes de declarar un ganador!</p>
-                <p style="margin-bottom: 10px; line-height: 1.5;"><strong>2. El Reto:</strong> Después de que el locutor diga "¡Dilo ya!" y la luz verde parpadee, tienes 15 segundos para decir una o más respuestas coincidentes antes de que se acabe el tiempo.</p>
+                <p style="margin-bottom: 10px; line-height: 1.5;"><strong>2. El Reto:</strong> Después de que el locutor diga "¡Grita ya!" y la luz verde parpadee, tienes 15 segundos para gritar una o más respuestas coincidentes antes de que se acabe el tiempo.</p>
                 <p style="margin-bottom: 10px; line-height: 1.5;"><strong>3. Reglas y Puntuación:</strong> El juego no escucha ni realiza un seguimiento de las respuestas. Las palabras deben ser acordadas por los demás jugadores. ¡Se permiten múltiples respuestas, y cada una vale un punto (las palabras "Un", "Una", "El" y "La" no cuentan)!</p>
-                <p style="margin-bottom: 0; line-height: 1.5;"><strong>Consejo Útil:</strong> ¡Ser el primero en decir una respuesta correcta no solo te da puntos, sino que evita que tu oponente use esas mismas respuestas para anotar! Después de cada ronda, ajusta manualmente tus puntuaciones a continuación.</p>
+                <p style="margin-bottom: 0; line-height: 1.5;"><strong>Consejo Útil:</strong> ¡Ser el primero en gritar una respuesta correcta no solo te da puntos, sino que evita que tu oponente use esas mismas respuestas para anotar! Después de cada ronda, ajusta manualmente tus puntuaciones a continuación.</p>
             `;
         } else {
             rulesCard.innerHTML = `
                 <h3 style="color: #ffd700; margin-top: 0; margin-bottom: 12px; font-size: 1.3rem;">How to Play</h3>
                 <p style="margin-bottom: 10px; line-height: 1.5;"><strong>1. Getting Started:</strong> Players must first agree on how many points to play to before a winner is declared.  Press <kbd>PLAY</kbd>, <kbd>Enter</kbd>, or <kbd>Spacebar</kbd> to draw a topic and letter. </p>
-                <p style="margin-bottom: 10px; line-height: 1.5;"><strong>2. The Round:</strong> After the announcer says "Blurt it out!" and the green light flashes, you have 15 seconds to Blurt out a matching answer(s) before time runs out!</p>
-                <p style="margin-bottom: 10px; line-height: 1.5;"><strong>3. Scoring:</strong> The game does not track correct answers—it's up to the players to agree whether a Blurt is correct. Multiple answers are allowed per round, and every correct answer earns a point (articles like "A", "An", and "The" don't count)</p>
-                <p style="margin-bottom: 0; line-height: 1.5;"><strong>Pro Tip:</strong> Being first to Blurt out a correct answer gives you points and keeps your opponent from using those same answers! After each round, manually adjust your scores below.</p>
+                <p style="margin-bottom: 10px; line-height: 1.5;"><strong>2. The Round:</strong> After the announcer says "Shout it out!" and the green light flashes, you have 15 seconds to shout out a matching answer(s) before time runs out!</p>
+                <p style="margin-bottom: 10px; line-height: 1.5;"><strong>3. Scoring:</strong> The game does not track correct answers—it's up to the players to agree whether a Shout is correct. Multiple answers are allowed per round, and every correct answer earns a point (articles like "A", "An", and "The" don't count)</p>
+                <p style="margin-bottom: 0; line-height: 1.5;"><strong>Pro Tip:</strong> Being first to shout out a correct answer gives you points and keeps your opponent from using those same answers! After each round, manually adjust your scores below.</p>
             `;
         }
     }
@@ -766,7 +766,7 @@ function updateStaticUI() {
     const footerPrivacy = document.getElementById('footer-privacy-link');
     const footerAds = document.getElementById('footer-ads-link');
 
-    if (footerCopy) footerCopy.innerHTML = isEs ? '&copy; 2026 Word Blurts! Todos los derechos reservados.' : '&copy; 2026 Word Blurts! All rights reserved.';
+    if (footerCopy) footerCopy.innerHTML = isEs ? '&copy; 2026 ¡GritaPalabras! Todos los derechos reservados.' : '&copy; 2026 ShoutWords! All rights reserved.';
     if (footerAbout) footerAbout.textContent = isEs ? 'Acerca de' : 'About';
     if (footerTeachers) footerTeachers.textContent = isEs ? 'Para maestros' : 'For Teachers';
     if (footerPrivacy) footerPrivacy.textContent = isEs ? 'Política de privacidad' : 'Privacy Policy';
@@ -777,11 +777,11 @@ function updateStaticUI() {
     if (about1) {
         if (isEs) {
             about1.innerHTML = `
-                <h2>Acerca de Word Blurts!</h2>
-                <p><strong>Word Blurts!</strong> es un juego de palabras de fiesta en línea rápido y gratuito diseñado para poner a prueba tus habilidades de pensamiento rápido, vocabulario y velocidad de reacción. Ya sea que estés organizando una noche de juegos con amigos, jugando con la familia o poniendo a prueba tus propios conocimientos, ¡Word Blurts! ofrece diversión instantánea directamente en tu navegador web.</p>
+                <h2>Acerca de ¡GritaPalabras!</h2>
+                <p><strong>¡GritaPalabras!</strong> es un juego de palabras de fiesta en línea rápido y gratuito diseñado para poner a prueba tus habilidades de pensamiento rápido, vocabulario y velocidad de reacción. Ya sea que estés organizando una noche de juegos con amigos, jugando con la familia o poniendo a prueba tus propios conocimientos, ¡GritaPalabras! ofrece diversión instantánea directamente en tu navegador web.</p>
                 
                 <h3>Cómo Funciona</h3>
-                <p>Cada ronda genera un tema aleatorio y una letra inicial. Una vez que el locutor da la señal, los jugadores compiten contra un cronómetro de 15 segundos para decir una palabra coincidente antes de que se acabe el tiempo. ¡Lleva la puntuación directamente en el marcador de equipo integrado y mira quién reina supremo!</p>
+                <p>Cada ronda genera un tema aleatorio y una letra inicial. Una vez que el locutor da la señal, los jugadores compiten contra un cronómetro de 15 segundos para gritar una palabra coincidente antes de que se acabe el tiempo. ¡Lleva la puntuación directamente en el marcador de equipo integrado y mira quién reina supremo!</p>
 
                 <h3>Características Principales</h3>
                 <ul>
@@ -793,12 +793,12 @@ function updateStaticUI() {
 
                 <h3>Preguntas Frecuentes</h3>
                 <div class="faq-item">
-                    <strong>P: ¿Word Blurts! es gratis para jugar?</strong>
-                    <p>Sí, ¡Word Blurts! es 100% gratuito para jugar en computadoras de escritorio, tabletas y dispositivos móviles.</p>
+                    <strong>P: ¿¡GritaPalabras! es gratis para jugar?</strong>
+                    <p>Sí, ¡GritaPalabras! es 100% gratuito para jugar en computadoras de escritorio, tabletas y dispositivos móviles.</p>
                 </div>
                 <div class="faq-item">
                     <strong>P: ¿Cuántos jugadores pueden participar?</strong>
-                    <p>¡Word Blurts! funciona muy bien para 1 o 2 jugadores, o hasta grupos grandes divididos en Equipo 1 y Equipo 2. Cuantos más jugadores, más respuestas divertidas escucharás y más hilarante se vuelve.</p>
+                    <p>¡GritaPalabras! funciona muy bien para 1 o 2 jugadores, o hasta grupos grandes divididos en Equipo 1 y Equipo 2. Cuantos más jugadores, más respuestas divertidas escucharás y más hilarante se vuelve.</p>
                 </div>
                 <div class="faq-item">
                     <strong>P: ¿Puedo jugar en mi teléfono?</strong>
@@ -811,11 +811,11 @@ function updateStaticUI() {
             `;
         } else {
             about1.innerHTML = `
-                <h2>What is Word Blurts!???</h2>
-                <p><strong>Word Blurts!</strong> is a fast-paced, free, online party word game designed to test your quick-thinking skills, vocabulary, and reaction speed. Whether you are hosting a game night with friends, playing with family, or testing your own knowledge, Word Blurts! delivers instant fun right in your web browser.</p>
+                <h2>What is ShoutWords!???</h2>
+                <p><strong>ShoutWords!</strong> is a fast-paced, free, online party word game designed to test your quick-thinking skills, vocabulary, and reaction speed. Whether you are hosting a game night with friends, playing with family, or testing your own knowledge, ShoutWords! delivers instant fun right in your web browser.</p>
                 
                 <h3>How It Works</h3>
-                <p>Each round generates a random category prompt and a starter letter. Once the announcer gives the signal, players race against a 15-second timer to Blurt out a matching word before time runs out! Keep score right on the built-in team scoreboard and see who reigns supreme!</p>
+                <p>Each round generates a random category prompt and a starter letter. Once the announcer gives the signal, players race against a 15-second timer to shout out a matching word before time runs out! Keep score right on the built-in team scoreboard and see who reigns supreme!</p>
 
                 <h3>Key Features</h3>
                 <ul>
@@ -827,12 +827,12 @@ function updateStaticUI() {
 
                 <h3>Frequently Asked Questions</h3>
                 <div class="faq-item">
-                    <strong>Q: Is Word Blurts! free to play?</strong>
-                    <p>Yes, Word Blurts! is 100% free to play on desktop, tablet, and mobile devices.</p>
+                    <strong>Q: Is ShoutWords! free to play?</strong>
+                    <p>Yes, ShoutWords! is 100% free to play on desktop, tablet, and mobile devices.</p>
                 </div>
                 <div class="faq-item">
                     <strong>Q: How many players can play?</strong>
-                    <p>Word Blurts! works great for 1 or 2 players all the way up to large groups split into Team 1 and Team 2. The more players, the more nutty answers you'll hear, and the more hilarious it gets!</p>
+                    <p>ShoutWords! works great for 1 or 2 players all the way up to large groups split into Team 1 and Team 2. The more players, the more nutty answers you'll hear, and the more hilarious it gets!</p>
                 </div>
                 <div class="faq-item">
                     <strong>Q: Can I play on my phone?</strong>
@@ -852,16 +852,16 @@ function updateStaticUI() {
         if (isEs) {
             about2.innerHTML = `
                 <button id="close-about-btn" onclick="document.getElementById('about-modal').style.display='none';" style="position: absolute; top: 15px; right: 15px; background: none; border: none; color: #ffffff; font-size: 1.5rem; cursor: pointer;">&times;</button>
-                <h2 style="color: #00f5d4; font-size: 1.8rem; margin-bottom: 16px;">Acerca de Word Blurts!</h2>
+                <h2 style="color: #00f5d4; font-size: 1.8rem; margin-bottom: 16px;">Acerca de ¡GritaPalabras!</h2>
                 <p style="margin-bottom: 14px; line-height: 1.6;">
-                    Bienvenido a <strong>Word Blurts!</strong> — una adaptación digital de un juego de mesa de palabras que creé originalmente cuando era adolescente en 1984, al que llamé <em>Word Wit</em>. Registré las reglas con derechos de autor en el gobierno federal y vendí copias en librerías locales y por pedido por correo. Cuatro años después, Milton Bradley lanzó un juego similar llamado <em>Scattergories</em>, que se convirtió en un éxito increíble.
+                    Bienvenido a <strong>¡GritaPalabras!</strong> — una adaptación digital de un juego de mesa de palabras que creé originalmente cuando era adolescente en 1984, al que llamé <em>Word Wit</em>. Registré las reglas con derechos de autor en el gobierno federal y vendí copias en librerías locales y por pedido por correo. Cuatro años después, Milton Bradley lanzó un juego similar llamado <em>Scattergories</em>, que se convirtió en un éxito increíble.
                 </p>
                 <p style="margin-bottom: 14px; line-height: 1.6;">
                     La inspiración original vino de mi madre, quien creció jugando a un juego similar de asociación de palabras en Alemania. Ella nos enseñó a jugar y se convirtió en el favorito de la familia a lo largo de los años. El mayor inconveniente siempre fue necesitar papel y lápiz para anotar todo; ¡esta versión digital resuelve ese problema por completo!
                 </p>
                 <h3 style="color: #7b2cbf; font-size: 1.3rem; margin-top: 20px; margin-bottom: 10px;">Ejercicio para el cerebro: Desarrollo y agilidad</h3>
                 <p style="margin-bottom: 14px; line-height: 1.6;">
-                    Word Blurts! está diseñado para ser mucho más que solo entretenimiento; es un ejercicio cognitivo ligero y rápido para jugadores de todas las edades. 
+                    ¡GritaPalabras! está diseñado para ser mucho más que solo entretenimiento; es un ejercicio cognitivo ligero y rápido para jugadores de todas las edades. 
                 </p>
                 <p style="margin-bottom: 14px; line-height: 1.6;">
                     <strong>Para niños y jóvenes estudiantes:</strong> Los juegos rápidos de categorización juegan un papel vital en el desarrollo cerebral infantil. Amplían activamente el vocabulario, mejoran la retención de la ortografía y aumentan la velocidad de procesamiento cognitivo. Al obligar al cerebro a buscar en la memoria semántica bajo presión de tiempo, los jóvenes construyen vías neuronales más fuertes para la fluidez verbal, la memoria de trabajo y el pensamiento lateral.
@@ -888,16 +888,16 @@ function updateStaticUI() {
         } else {
             about2.innerHTML = `
                 <button id="close-about-btn" onclick="document.getElementById('about-modal').style.display='none';" style="position: absolute; top: 15px; right: 15px; background: none; border: none; color: #ffffff; font-size: 1.5rem; cursor: pointer;">&times;</button>
-                <h2 style="color: #00f5d4; font-size: 1.8rem; margin-bottom: 16px;">About Word Blurts!</h2>
+                <h2 style="color: #00f5d4; font-size: 1.8rem; margin-bottom: 16px;">About ShoutWords!</h2>
                 <p style="margin-bottom: 14px; line-height: 1.6;">
-                    Welcome to <strong>Word Blurts!</strong> — a digital adaptation of a tabletop word game I originally created as a teenager back in 1984, which I called <em>Word Wit</em>. I copyrighted the rules with the federal government and sold copies at local bookstores and mail-order. Four years later, Milton Bradley released a similar game called <em>Scattergories</em>, which went on to become an incredible hit.
+                    Welcome to <strong>ShoutWords!</strong> — a digital adaptation of a tabletop word game I originally created as a teenager back in 1984, which I called <em>Word Wit</em>. I copyrighted the rules with the federal government and sold copies at local bookstores and mail-order. Four years later, Milton Bradley released a similar game called <em>Scattergories</em>, which went on to become an incredible hit.
                 </p>
                 <p style="margin-bottom: 14px; line-height: 1.6;">
                     The original inspiration came from my Mother, who grew up playing a similar word association game in Germany. She taught us how to play, and it became a beloved family favorite over the years. The biggest drawback was always needing pencil and paper to write everything down — this digital version completely solves that issue!
                 </p>
                 <h3 style="color: #7b2cbf; font-size: 1.3rem; margin-top: 20px; margin-bottom: 10px;">Exercise for the Brain</h3>
                 <p style="margin-bottom: 14px; line-height: 1.6;">
-                    Word Blurts! is designed for players of all ages. It offers youngsters a fun way to develop vocabulary and cognitive processing speed, while helping older adults keep their minds sharp and active — think of it as light exercise for your brain!
+                    ShoutWords! is designed for players of all ages. It offers youngsters a fun way to develop vocabulary and cognitive processing speed, while helping older adults keep their minds sharp and active — think of it as light exercise for your brain!
                 </p>
                 <p style="margin-bottom: 14px; line-height: 1.6;">
                     It is <strong>100% free to play</strong> with no sign-ups, downloads, or accounts required.
@@ -1038,7 +1038,7 @@ window.generateRandomRoomCode = function() {
     return result;
 };
 
-// Auto-load room code if someone opens a shared link like wordblurts.com/?code=WOLF
+// Auto-load room code if someone opens a shared link like shoutwords.tech/?code=WOLF
 window.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     const urlCode = params.get('code');
@@ -1122,7 +1122,7 @@ function startNewRound() {
 
     const activeLang = window.currentLang || (typeof currentLang !== 'undefined' ? currentLang : 'en');
 
-    // Clear any leftover per-round Blurt input from the previous round
+    // Clear any leftover per-round Shout input from the previous round
     const oldInputWrapper = document.getElementById('live-round-answer-input-wrapper');
     if (oldInputWrapper) oldInputWrapper.remove();
 
@@ -1167,7 +1167,7 @@ function startNewRound() {
         }
         if (typeof dailyCurrentIndex === 'undefined') dailyCurrentIndex = 0;
 
-        // Reset per-round scoring & Blurts at the very start of a fresh 10-round Daily run
+        // Reset per-round scoring & Shouts at the very start of a fresh 10-round Daily run
         if (dailyCurrentIndex === 0) {
             window.dailyRoundScored = Array(10).fill(false);
             window.dailyRoundAnswers = {};
@@ -1415,9 +1415,9 @@ function speakPrompt(primaryTopic, secondaryTopic, letter) {
         let langCode = (window.currentLang === 'es') ? 'es-MX' : 'en-US';
 
         if (window.currentLang === 'es') {
-            fullAnnouncement = `${primaryTopic}${sec}. Letra: ${letter}... ¡Dilo ya!`;
+            fullAnnouncement = `${primaryTopic}${sec}. Letra: ${letter}... ¡Grita ya!`;
         } else {
-            fullAnnouncement = `${primaryTopic}${sec}. Starting with the letter: ${letter}... Blurt it out!`;
+            fullAnnouncement = `${primaryTopic}${sec}. Starting with the letter: ${letter}... Shout it out!`;
         }
 
         const utterance = new SpeechSynthesisUtterance(fullAnnouncement);
@@ -1548,7 +1548,7 @@ function startTimer() {
         const glowRgba = "rgba(250, 204, 21, 0.85)";
         if (timerEl) {
             timerEl.style.color = on ? pulseColor : "#ffffff";
-            timerEl.style.textShadow = on ? `0 0 20px ${pulseColor}, 0 0 40px ${pulseColor}` : "none";
+            timerEl.style.textShadow = on ? `0 0 20px ${pulseColor}, 0 0 40px${pulseColor}` : "none";
             timerEl.style.transform = on ? "scale(1.18)" : "scale(1.0)";
         }
         if (mainContainer) {
@@ -1862,7 +1862,7 @@ function syncYesterdayBlurtsButton() {
     }
 
     btn.style.display = '';
-    btn.textContent = isEs ? '⏮️ ¡Blurts de ayer!' : "⏮️ Yesterday's Daily Blurts!";
+    btn.textContent = isEs ? '⏮️ ¡Gritos de ayer!' : "⏮️ Yesterday's Daily Shouts!";
 
     btn.onclick = () => {
         if (Array.isArray(prevData.scoredRounds)) {
@@ -1925,11 +1925,11 @@ function initDailyMode() {
     if (dailyMessageEl) {
         dailyMessageEl.innerHTML = isEs
             ? `
-                <div style="font-size: 1.5rem; font-weight: bold; color: #ffd700; margin-bottom: 8px; text-align: center;">¡Los Blurts Diarios están listos!</div>
+                <div style="font-size: 1.5rem; font-weight: bold; color: #ffd700; margin-bottom: 8px; text-align: center;">¡Los Gritos Diarios están listos!</div>
                 <div style="font-size: 1.1rem; color: #cbd5e1; text-align: center;">Presiona Jugar para comenzar la Ronda 1.</div>
             `
             : `
-                <div style="font-size: 1.5rem; font-weight: bold; color: #ffd700; margin-bottom: 8px; text-align: center;">Daily Blurts are ready!</div>
+                <div style="font-size: 1.5rem; font-weight: bold; color: #ffd700; margin-bottom: 8px; text-align: center;">Daily Shouts are ready!</div>
                 <div style="font-size: 1.1rem; color: #cbd5e1; text-align: center;">Press Play to start Round 1.</div>
             `;
     }
@@ -2092,18 +2092,18 @@ function showDailyResults(totalScore, streak, resultsArray) {
     const scoreTagline = roundsScored === 10
         ? (isEs ? '¡Ronda perfecta!' : 'Clean sweep!')
         : roundsScored >= 7
-            ? (isEs ? '¡Muy rápido!' : 'Sharp blurting!')
+            ? (isEs ? '¡Muy rápido!' : 'Sharp shouting!')
             : roundsScored >= 4
                 ? (isEs ? '¡Buena partida!' : 'Solid run!')
                 : (isEs ? '¡Día difícil!' : 'Tough board today!');
 
     const richShareText = isEs
-        ? `🧩 Word Blurts! Diario Blurts (${savedGameDateStr})\n${emojiRow}\nRespuestas correctas: ${totalAnswers} (${roundsScored}/10 rondas) • Racha: 🔥 ${streakVal}\n${scoreTagline}\nJuega gratis: https://wordblurts.com`
-        : `🧩 Word Blurts! Daily Blurts (${savedGameDateStr})\n${emojiRow}\nCorrect Answers: ${totalAnswers} (${roundsScored}/10 rounds) • Streak: 🔥 ${streakVal}\n${scoreTagline}\nPlay free: https://wordblurts.com`;
+        ? `🧩 ¡GritaPalabras! Gritos Diarios (${savedGameDateStr})\n${emojiRow}\nRespuestas correctas: ${totalAnswers} (${roundsScored}/10 rondas) • Racha: 🔥 ${streakVal}\n${scoreTagline}\nJuega gratis: https://shoutwords.tech`
+        : `🧩 ShoutWords! Daily Shouts (${savedGameDateStr})\n${emojiRow}\nCorrect Answers: ${totalAnswers} (${roundsScored}/10 rounds) • Streak: 🔥 ${streakVal}\n${scoreTagline}\nPlay free: https://shoutwords.tech`;
 
     const challengeText = isEs
-        ? `⚔️ ¡Conseguí ${totalAnswers} respuestas (${roundsScored}/10 rondas) en el Blurts Diario de hoy! ¿Puedes superar mi puntuación?\nJuega gratis en WordBlurts.com`
-        : `⚔️ I scored ${totalAnswers} answers (${roundsScored}/10 rounds) in today's Daily Blurts! Can you beat my score?\nPlay for free at WordBlurts.com`;
+        ? `⚔️ ¡Conseguí ${totalAnswers} respuestas (${roundsScored}/10 rondas) en los Gritos Diarios de hoy! ¿Puedes superar mi puntuación?\nJuega gratis en shoutwords.tech`
+        : `⚔️ I scored ${totalAnswers} answers (${roundsScored}/10 rounds) in today's Daily Shouts! Can you beat my score?\nPlay for free at shoutwords.tech`;
 
     const scoreEl = document.getElementById('res-score');
     if (scoreEl) {
@@ -2141,632 +2141,11 @@ function showDailyResults(totalScore, streak, resultsArray) {
 
     if (breakdownContainer && Array.isArray(dailyDeckPrompts) && dailyDeckPrompts.length > 0) {
         const headerText = isEs
-            ? '¡Cuéntanos qué dijiste! (Compara con otros jugadores mañana)'
-            : 'Tell us what you Blurted! (Compare with other players tomorrow)';
+            ? '¡Cuéntanos qué gritaste! (Compara con otros jugadores mañana)'
+            : 'Tell us what you Shouted! (Compare with other players tomorrow)';
         const inputPlaceholder = isEs
-            ? 'Escribe lo que dijiste (Opcional)'
-            : 'Tell us what you Blurted! (Optional)';
+            ? 'Escribe lo que gritaste (Opcional)'
+            : 'Tell us what you Shouted! (Optional)';
         const roundPrefix = isEs ? 'R' : 'R';
 
-        let breakdownHTML = `<div style="font-weight: bold; margin-bottom: 8px; color: #ffd700; text-align: center;">${headerText}</div>`;
-        dailyDeckPrompts.slice(0, 10).forEach((p, idx) => {
-            const topicText = p.topic || p.prompt || (isEs ? `Ronda ${idx + 1}` : `Round ${idx + 1}`);
-            const letterText = p.letter || "";
-            const savedAns = (window.dailyRoundAnswers && window.dailyRoundAnswers[idx]) ? window.dailyRoundAnswers[idx] : lockedAnswers[idx] || "";
-            const escapedAns = String(savedAns).replace(/"/g, '&quot;');
-            breakdownHTML += `
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px;">
-                    <span style="flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${roundPrefix}${idx + 1}: ${topicText} (${letterText})</span>
-                    <input type="text" class="round-answer-input" data-round="${idx}" value="${escapedAns}" placeholder="${inputPlaceholder}" style="width: 170px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem;" />
-                </div>
-            `;
-        });
-        breakdownContainer.innerHTML = breakdownHTML;
-
-        breakdownContainer.querySelectorAll('.round-answer-input').forEach(input => {
-            input.oninput = (e) => {
-                const rIdx = parseInt(e.target.getAttribute('data-round'), 10);
-                if (!Number.isInteger(rIdx)) return;
-                if (!window.dailyRoundAnswers || typeof window.dailyRoundAnswers !== 'object') {
-                    window.dailyRoundAnswers = {};
-                }
-                window.dailyRoundAnswers[rIdx] = e.target.value;
-
-                const orderedAnswers = buildLockedAnswersArray();
-                localStorage.setItem(
-                    STORAGE_KEYS.COMPLETED_DATA,
-                    JSON.stringify({
-                        dateStr: savedGameDateStr,
-                        score: totalAnswers,
-                        resultsArray: orderedAnswers,
-                        scoredRounds: Array.isArray(window.dailyRoundScored) ? window.dailyRoundScored : [],
-                        timeSpent: 0
-                    })
-                );
-            };
-        });
-    }
-
-    let shareBlurtsWrap = document.getElementById('share-your-blurts-wrap');
-    if (!shareBlurtsWrap && modalCard) {
-        shareBlurtsWrap = document.createElement('div');
-        shareBlurtsWrap.id = 'share-your-blurts-wrap';
-        shareBlurtsWrap.style.cssText = "margin-top: 10px; text-align: center;";
-        shareBlurtsWrap.innerHTML = `
-            <button type="button" id="share-your-blurts-btn" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: #2563eb; color: #fff; font-weight: bold; font-size: 0.95rem;"></button>
-            <div id="global-blurt-countdown" style="margin-top: 8px; font-size: 0.85rem; color: #cbd5e1;"></div>
-        `;
-        const challengeBtnRef = document.getElementById('challenge-friend-btn');
-        if (challengeBtnRef && challengeBtnRef.parentElement === modalCard) {
-            challengeBtnRef.insertAdjacentElement('afterend', shareBlurtsWrap);
-        } else {
-            modalCard.appendChild(shareBlurtsWrap);
-        }
-    }
-
-    const shareBlurtsBtn = document.getElementById('share-your-blurts-btn');
-    const countdownEl = document.getElementById('global-blurt-countdown');
-    if (window.blurtCountdownInterval) {
-        clearInterval(window.blurtCountdownInterval);
-    }
-
-    const syncSpoilerLockState = () => {
-        const currentEasternDate = getEasternDateStr();
-        const isUnlocked = Boolean(savedGameDateStr && savedGameDateStr < currentEasternDate);
-
-        if (shareBlurtsBtn) {
-            if (isUnlocked) {
-                shareBlurtsBtn.disabled = false;
-                shareBlurtsBtn.style.opacity = '1';
-                shareBlurtsBtn.style.cursor = 'pointer';
-                shareBlurtsBtn.textContent = isEs ? '🗣️ ¡Comparte tus Blurts!' : '🗣️ Share Your Blurts!';
-            } else {
-                shareBlurtsBtn.disabled = true;
-                shareBlurtsBtn.style.opacity = '0.45';
-                shareBlurtsBtn.style.cursor = 'not-allowed';
-                shareBlurtsBtn.textContent = isEs ? '🔒 Bloqueo de spoilers (Mañana)' : '🔒 Spoiler Lock (Unlocks Tomorrow)';
-            }
-        }
-
-        if (countdownEl) {
-            const remaining = getCountdownToEasternMidnight();
-            countdownEl.innerHTML = isEs
-                ? `⏳ Próximo Día Global Blurt en: <strong>${remaining}</strong><br><span style="display: inline-block; margin-top: 3px; font-size: 1.1rem; color: #94a3b8;">Cada día termina a medianoche, hora del Este, EE. UU.</span>`
-                : `⏳ Next Global Blurt Day in: <strong>${remaining}</strong><br><span style="display: inline-block; margin-top: 3px; font-size: 1.1rem; color: #94a3b8;">Each day ends at midnight, Eastern Time, U.S.A.</span>`;
-        }
-    };
-
-    syncSpoilerLockState();
-    window.blurtCountdownInterval = setInterval(syncSpoilerLockState, 1000);
-
-    modal.style.padding = '20px';
-    const card = modal.querySelector('.modal-card');
-    if (card) {
-        card.style.width = '92vw';
-        card.style.maxWidth = '540px';
-        card.style.padding = '26px 24px';
-        card.style.borderRadius = '18px';
-        card.style.fontSize = '1.08rem';
-    }
-
-    const modalTitle = card ? card.querySelector('h1, h2, h3, .modal-title') : null;
-    if (modalTitle) {
-        modalTitle.style.fontSize = '1.85rem';
-        modalTitle.style.marginBottom = '14px';
-    }
-
-    if (scoreEl) {
-        scoreEl.style.fontSize = '1.85rem';
-        scoreEl.style.fontWeight = '800';
-    }
-    if (streakEl) {
-        streakEl.style.fontSize = '1.65rem';
-        streakEl.style.fontWeight = '800';
-    }
-
-    if (emojiEl) {
-        emojiEl.style.whiteSpace = 'nowrap';
-        emojiEl.style.fontSize = '1.5rem';
-        emojiEl.style.letterSpacing = '4px';
-        emojiEl.style.margin = '12px 0';
-        emojiEl.style.display = 'block';
-        emojiEl.style.textAlign = 'center';
-    }
-
-    if (breakdownContainer) {
-        breakdownContainer.style.maxHeight = '230px';
-        breakdownContainer.style.fontSize = '1rem';
-        breakdownContainer.style.padding = '12px 6px';
-        breakdownContainer.querySelectorAll('.round-answer-input').forEach(inp => {
-            inp.style.width = '200px';
-            inp.style.padding = '7px 10px';
-            inp.style.fontSize = '0.95rem';
-        });
-    }
-
-    ['share-results-btn', 'challenge-friend-btn', 'share-your-blurts-btn'].forEach(btnId => {
-        const b = document.getElementById(btnId);
-        if (b) {
-            b.style.padding = '13px 16px';
-            b.style.fontSize = '1.08rem';
-            b.style.borderRadius = '10px';
-        }
-    });
-
-    if (card) {
-        card.querySelectorAll('p, div, span').forEach(el => {
-            const txt = (el.textContent || '').trim();
-            if (
-                txt === 'Come back tomorrow for the next Daily Blurt!' ||
-                txt === '¡Vuelve mañana para el próximo Blurt Diario!'
-            ) {
-                el.style.fontSize = '1.15rem';
-                el.style.lineHeight = '1.4';
-            }
-        });
-    }
-
-    if (countdownEl) {
-        countdownEl.style.fontSize = '1.15rem';
-        countdownEl.style.lineHeight = '1.45';
-        countdownEl.style.marginTop = '12px';
-
-        const subLine = countdownEl.querySelector('span');
-        if (subLine) {
-            subLine.style.display = 'inline-block';
-            subLine.style.marginTop = '3px';
-            subLine.style.fontSize = '1.1rem';
-        }
-    }
-
-    modal.style.display = 'flex';
-
-    const closeBtn = document.getElementById('close-modal-btn');
-    if (closeBtn) {
-        closeBtn.onclick = () => {
-            if (window.blurtCountdownInterval) clearInterval(window.blurtCountdownInterval);
-            modal.style.display = 'none';
-        };
-    }
-
-    modal.onclick = (e) => {
-        if (e.target === modal) {
-            if (window.blurtCountdownInterval) clearInterval(window.blurtCountdownInterval);
-            modal.style.display = 'none';
-        }
-    };
-
-    const shareBtn = document.getElementById('share-results-btn');
-    if (shareBtn) {
-        shareBtn.onclick = async () => {
-            if (navigator.share) {
-                try {
-                    await navigator.share({
-                        title: isEs ? 'Word Blurts! Diario' : 'Word Blurts! Daily',
-                        text: richShareText,
-                        url: 'https://wordblurts.com'
-                    });
-                } catch (err) {
-                    console.log("Share dismissed or failed:", err);
-                }
-            } else if (navigator.clipboard) {
-                await navigator.clipboard.writeText(richShareText);
-                const originalText = shareBtn.textContent;
-                shareBtn.textContent = isEs ? "📋 ¡Copiado al portapapeles!" : "📋 Copied to Clipboard!";
-                setTimeout(() => { shareBtn.textContent = originalText; }, 2500);
-            }
-        };
-    }
-
-    if (shareBlurtsBtn) {
-        shareBlurtsBtn.onclick = async () => {
-            if (shareBlurtsBtn.disabled) return;
-
-            const currentAnswers = buildLockedAnswersArray();
-            const lines = [];
-            for (let i = 0; i < 10; i++) {
-                const promptObj = (Array.isArray(dailyDeckPrompts) && dailyDeckPrompts[i]) ? dailyDeckPrompts[i] : null;
-                const topicLabel = promptObj ? (promptObj.topic || promptObj.prompt || (isEs ? `Ronda ${i + 1}` : `Round ${i + 1}`)) : (isEs ? `Ronda ${i + 1}` : `Round ${i + 1}`);
-                const letterLabel = promptObj && promptObj.letter ? ` (${promptObj.letter})` : '';
-                const ansText = (currentAnswers[i] && currentAnswers[i].trim()) ? currentAnswers[i].trim() : '—';
-                const mark = (Array.isArray(window.dailyRoundScored) && window.dailyRoundScored[i]) ? '🟩' : '🟨';
-                lines.push(`${mark} R${i + 1}: ${topicLabel}${letterLabel} → ${ansText}`);
-            }
-
-            const blurtsSharePayload = isEs
-                ? `🗣️ Mis Blurts (${savedGameDateStr}) — ${totalAnswers} respuestas (${roundsScored}/10)\n${emojiRow}\n${lines.join('\n')}\nJuega gratis: https://wordblurts.com`
-                : `🗣️ My Blurts (${savedGameDateStr}) — ${totalAnswers} answers (${roundsScored}/10)\n${emojiRow}\n${lines.join('\n')}\nPlay free: https://wordblurts.com`;
-
-            if (navigator.share) {
-                try {
-                    await navigator.share({
-                        title: isEs ? 'Mis Blurts - Word Blurts!' : 'My Blurts - Word Blurts!',
-                        text: blurtsSharePayload,
-                        url: 'https://wordblurts.com'
-                    });
-                } catch (err) {
-                    console.log("Blurts share dismissed or failed:", err);
-                }
-            } else if (navigator.clipboard) {
-                await navigator.clipboard.writeText(blurtsSharePayload);
-                const prevLabel = shareBlurtsBtn.textContent;
-                shareBlurtsBtn.textContent = isEs ? "📋 ¡Blurts copiados!" : "📋 Blurts Copied!";
-                setTimeout(() => { shareBlurtsBtn.textContent = prevLabel; }, 2500);
-            }
-        };
-    }
-
-    const challengeBtn = document.getElementById('challenge-friend-btn');
-    if (challengeBtn) {
-        challengeBtn.onclick = async () => {
-            if (navigator.share) {
-                try {
-                    await navigator.share({
-                        title: isEs ? 'Reto - Word Blurts!' : 'Challenge - Word Blurts!',
-                        text: challengeText,
-                        url: 'https://wordblurts.com'
-                    });
-                } catch (err) {
-                    console.log("Challenge dismissed or failed:", err);
-                }
-            } else if (navigator.clipboard) {
-                await navigator.clipboard.writeText(challengeText);
-                const originalText = challengeBtn.textContent;
-                challengeBtn.textContent = isEs ? "⚔️ ¡Reto copiado!" : "⚔️ Challenge Copied!";
-                setTimeout(() => { challengeBtn.textContent = originalText; }, 2500);
-            }
-        };
-    }
-}
-
-// ==========================================
-// AD & UTILITY MANAGEMENT
-// ==========================================
-function triggerInterstitialAd() {
-    if (window.googletag && googletag.apiReady) {
-        googletag.cmd.push(function() {
-            googletag.display('interstitial-ad-slot');
-        });
-    }
-}
-
-function refreshAds() {
-    if (document.hidden) return;
-    const now = Date.now();
-    if (now - lastAdRefreshTime >= AD_REFRESH_INTERVAL) {
-        if (window.adsbygoogle && Array.isArray(window.adsbygoogle)) {
-            try {
-                (adsbygoogle = window.adsbygoogle || []).push({});
-                lastAdRefreshTime = now;
-            } catch (e) {}
-        }
-    }
-}
-
-window.dailyRoundScored = window.dailyRoundScored || Array(10).fill(false);
-
-function adjustScore(team, delta) {
-    const el = document.getElementById(team + "Score");
-    if (el) {
-        let current = parseInt(el.innerText, 10) || 0;
-        const newScore = Math.max(0, current + delta);
-        el.innerText = newScore;
-
-        if (delta > 0) {
-            if (typeof playSlideUp === 'function') {
-                playSlideUp();
-            }
-
-            const activeDaily = (typeof window.isDailyMode !== 'undefined' && window.isDailyMode) ||
-                                (typeof isDailyMode !== 'undefined' && isDailyMode);
-
-            if (activeDaily && typeof dailyCurrentIndex !== 'undefined') {
-                const parsedIndex = parseInt(dailyCurrentIndex, 10);
-                const roundIdx = Math.max(0, Math.min(9, (Number.isFinite(parsedIndex) ? parsedIndex : 1) - 1));
-
-                if (!window.dailyRoundAnswers || typeof window.dailyRoundAnswers !== 'object') {
-                    window.dailyRoundAnswers = {};
-                }
-
-                if (team === 'team1') {
-                    window.dailyRoundScored[roundIdx] = true;
-                }
-
-                const promptArea = document.getElementById('promptDisplay') || document.getElementById('topic-display') || document.getElementById('topic');
-                if (promptArea && !document.getElementById('live-round-answer-input')) {
-                    const inputWrapper = document.createElement('div');
-                    inputWrapper.id = 'live-round-answer-input-wrapper';
-                    inputWrapper.style.cssText = "margin-top: 14px; text-align: center;";
-                    inputWrapper.innerHTML = `
-                        <input type="text" id="live-round-answer-input" placeholder="Tell us what you Blurted! (Optional)" style="width: 80%; max-width: 280px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 8px 12px; border-radius: 6px; font-size: 1rem; text-align: center;" />
-                    `;
-                    promptArea.appendChild(inputWrapper);
-
-                    const liveInput = document.getElementById('live-round-answer-input');
-                    liveInput.value = window.dailyRoundAnswers[roundIdx] || '';
-                    liveInput.oninput = (e) => {
-                        window.dailyRoundAnswers[roundIdx] = e.target.value;
-                    };
-                }
-            }
-        } else if (delta < 0 && current > 0) {
-            if (typeof playSlideDown === 'function') {
-                playSlideDown();
-            }
-        }
-    }
-}
-
-function resetScores() {
-    const t1 = document.getElementById('team1Score');
-    const t2 = document.getElementById('team2Score');
-    const hadPoints =
-        (t1 && (parseInt(t1.innerText, 10) || 0) > 0) ||
-        (t2 && (parseInt(t2.innerText, 10) || 0) > 0);
-
-    if (t1) t1.innerText = '0';
-    if (t2) t2.innerText = '0';
-
-    if (hadPoints && typeof playSlideDown === 'function') {
-        playSlideDown();
-    }
-
-    if (typeof triggerInterstitialAd === 'function') {
-        triggerInterstitialAd();
-    }
-}
-
-// ==========================================
-// 9. EVENT LISTENERS & INITIALIZATION
-// ==========================================
-function resetGameState() {
-    if (typeof countdownInterval !== 'undefined' && countdownInterval !== null) {
-        clearInterval(countdownInterval);
-        countdownInterval = null;
-    }
-
-    if (typeof isRoundActive !== 'undefined') {
-        isRoundActive = false;
-    }
-
-    const playBtn = document.getElementById('playBtn') || document.getElementById('start-btn');
-    if (playBtn) {
-        playBtn.disabled = false;
-        playBtn.style.opacity = "1";
-        playBtn.style.cursor = "pointer";
-        const activeLang = window.currentLang || 'en';
-        playBtn.textContent = (activeLang === 'es') ? '¡JUGAR!' : 'PLAY!';
-        playBtn.onclick = () => {
-            if (window.isDailyMode) {
-                if (!Array.isArray(dailyDeckPrompts) || dailyDeckPrompts.length === 0) {
-                    if (typeof initDailyMode === 'function' && !initDailyMode()) return;
-                }
-            }
-            if (typeof playRound === 'function') {
-                playRound();
-            }
-        };
-    }
-
-    if (typeof syncYesterdayBlurtsButton === 'function') {
-        syncYesterdayBlurtsButton();
-    }
-}
-
-function initWordBlurts() {
-    const savedLang = localStorage.getItem("wordblurts_lang") || "en";
-    window.currentLang = savedLang;
-    if (typeof switchLanguage === 'function') {
-        switchLanguage(savedLang);
-    }
-
-    const randomModeBtn = document.getElementById('randomModeBtn');
-    const dailyModeBtn = document.getElementById('dailyModeBtn');
-
-    if (randomModeBtn && dailyModeBtn) {
-        randomModeBtn.style.opacity = "1";
-        dailyModeBtn.style.opacity = "0.7";
-
-        randomModeBtn.onclick = () => {
-            window.isTransitioning = false;
-            isRoundActive = false;
-            resetGameState();
-            setGameMode('classic');
-            randomModeBtn.style.opacity = "1";
-            dailyModeBtn.style.opacity = "0.7";
-            if (typeof stopEverything === 'function') stopEverything();
-
-            const promptEl = document.getElementById('promptDisplay');
-            if (promptEl) {
-                promptEl.innerHTML = `<div style="font-size: 1.5rem; color: #94a3b8; text-align: center;">
-                    ${window.currentLang === 'es' ? '¡Presiona Jugar para comenzar!' : 'Press Play to Start!'}
-                </div>`;
-            }
-            const letterEl = document.getElementById('letterDisplay') || document.getElementById('letter');
-            if (letterEl) letterEl.innerText = "-";
-            const counterEl = document.getElementById('roundCounter');
-            if (counterEl) counterEl.style.display = 'none';
-        };
-
-        dailyModeBtn.onclick = () => {
-            window.isTransitioning = false;
-            isRoundActive = false;
-            resetGameState();
-            setGameMode('daily');
-            if (window.isDailyMode) {
-                dailyModeBtn.style.opacity = "1";
-                randomModeBtn.style.opacity = "0.7";
-            }
-        };
-    }
-
-    const playBtn = document.getElementById('playBtn') || document.getElementById('start-btn');
-    if (playBtn) {
-        playBtn.onclick = () => {
-            if (window.isDailyMode) {
-                if (!Array.isArray(dailyDeckPrompts) || dailyDeckPrompts.length === 0) {
-                    if (typeof initDailyMode === 'function' && !initDailyMode()) return;
-                }
-            }
-            if (typeof playRound === 'function') {
-                playRound();
-            }
-        };
-    }
-
-    if (typeof syncYesterdayBlurtsButton === 'function') {
-        syncYesterdayBlurtsButton();
-    }
-}
-
-initWordBlurts();
-
-// ==========================================
-// 10. PWA INSTALL PROMPT & SERVICE WORKER
-// ==========================================
-let deferredPrompt = null;
-const pwaBanner = document.getElementById('pwaInstallBanner');
-const pwaInstallBtn = document.getElementById('pwaInstallBtn');
-const pwaDismissBtn = document.getElementById('pwaDismissBtn');
-
-window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    if (!localStorage.getItem('pwaPromptDismissed') && pwaBanner) {
-        pwaBanner.classList.remove('hidden');
-    }
-});
-
-if (pwaInstallBtn) {
-    pwaInstallBtn.addEventListener('click', async () => {
-        if (!deferredPrompt) return;
-        if (pwaBanner) pwaBanner.classList.add('hidden');
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-    });
-}
-
-if (pwaDismissBtn) {
-    pwaDismissBtn.addEventListener('click', () => {
-        if (pwaBanner) pwaBanner.classList.add('hidden');
-        localStorage.setItem('pwaPromptDismissed', Date.now());
-    });
-}
-
-window.addEventListener('appinstalled', () => {
-    if (pwaBanner) pwaBanner.classList.add('hidden');
-    deferredPrompt = null;
-});
-
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(err => {});
-    });
-}
-
-// ==========================================
-// 11. GLOBAL WINDOW EXPORTS & UI SYNC
-// ==========================================
-window.toggleLanguage = toggleLanguage;
-window.switchLanguage = switchLanguage;
-window.toggleRules = toggleRules;
-window.openAboutModal = openAboutModal;
-window.playRound = playRound;
-window.startNewRound = startNewRound;
-window.adjustScore = adjustScore;
-window.resetScores = resetScores;
-window.toggleFullScreen = toggleFullScreen;
-
-if (typeof syncLanguageState === 'function') {
-    window.syncLanguageState = syncLanguageState;
-}
-if (typeof applyFooterLanguage === 'function') {
-    window.applyFooterLanguage = applyFooterLanguage;
-}
-if (typeof applyRoomBarLanguage === 'function') {
-    window.applyRoomBarLanguage = applyRoomBarLanguage;
-}
-
-function applyWordBlurtsFixes() {
-    const dailyBtn = document.getElementById('daily-mode-btn') || document.getElementById('dailyModeBtn') || document.querySelector('[data-mode="daily"]');
-    const isDaily = (typeof isDailyMode !== 'undefined' && Boolean(isDailyMode)) ||
-                    (typeof window.isDailyMode !== 'undefined' && Boolean(window.isDailyMode)) ||
-                    (dailyBtn && (dailyBtn.classList.contains('active') || dailyBtn.getAttribute('aria-pressed') === 'true'));
-
-    const isEs = (window.currentLang === 'es') || (typeof currentLang !== 'undefined' && currentLang === 'es');
-    const scoreLabel = document.getElementById('score-label-1') || document.querySelector('.team-label') || document.querySelector('.score-label');
-    const team2ScoreEl = document.getElementById('team2Score') || document.getElementById('score2') || document.getElementById('player2Score');
-    const team2Card = team2ScoreEl ? (team2ScoreEl.closest('.team-score-card') || team2ScoreEl.parentElement) : document.querySelectorAll('.team-score-card')[1];
-    const allScoreCards = document.querySelectorAll('.team-score-card');
-
-    if (isDaily) {
-        if (team2Card) team2Card.style.setProperty('display', 'none', 'important');
-        allScoreCards.forEach(card => {
-            if (card !== team2Card) {
-                card.style.maxWidth = '380px';
-                card.style.margin = '0 auto';
-                card.style.width = '100%';
-            }
-        });
-        if (scoreLabel) scoreLabel.textContent = isEs ? "Puntuación total hasta ahora:" : "Total score so far:";
-    } else {
-        if (team2Card) {
-            team2Card.style.removeProperty('display');
-            team2Card.hidden = false;
-            team2Card.classList.remove('hidden');
-        }
-        allScoreCards.forEach(card => {
-            card.style.removeProperty('display');
-            card.style.maxWidth = '';
-            card.style.margin = '';
-            card.style.width = '';
-        });
-        if (scoreLabel) scoreLabel.textContent = isEs ? "Jugador / Equipo 1" : "Player / Team 1";
-    }
-
-    const guessInput = document.getElementById('live-round-answer-input') || document.querySelector('.guess-input') || document.getElementById('guessInput');
-    if (guessInput) {
-        guessInput.style.width = '100%';
-        guessInput.style.maxWidth = '340px';
-        guessInput.style.minWidth = '220px';
-        guessInput.style.boxSizing = 'border-box';
-        guessInput.style.padding = '10px 16px';
-        guessInput.style.fontSize = '14px';
-    }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-    const savedLang = (localStorage.getItem("wordblurts_lang") === "es") ? "es" : "en";
-
-    if (typeof syncLanguageState === 'function') {
-        syncLanguageState(savedLang);
-    } else {
-        window.currentLang = savedLang;
-        if (typeof currentLang !== 'undefined') {
-            currentLang = savedLang;
-        }
-    }
-
-    if (savedLang === 'es' && typeof switchLanguage === 'function') {
-        switchLanguage('es');
-    } else if (typeof updateStaticUI === 'function') {
-        updateStaticUI();
-    }
-
-    if (typeof updateFullscreenBtnText === 'function') {
-        updateFullscreenBtnText();
-    }
-
-    if (typeof syncYesterdayBlurtsButton === 'function') {
-        syncYesterdayBlurtsButton();
-    }
-
-    applyWordBlurtsFixes();
-    setTimeout(applyWordBlurtsFixes, 200);
-});
-
-setInterval(applyWordBlurtsFixes, 300);
-document.addEventListener('click', () => {
-    setTimeout(applyWordBlurtsFixes, 50);
-});
+        let breakdownHTML = `<div style="font-weight: bold; margin-bottom: 8px; color: #ffd700; text
