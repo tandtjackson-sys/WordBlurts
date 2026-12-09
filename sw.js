@@ -1,45 +1,49 @@
-const CACHE_NAME = 'word-blurts-v3';
-const ASSETS = [
-    './',
-    './index.html',
-    './script.js',
-    './manifest.json'
+const CACHE_NAME = 'shoutwords-v1';
+const ASSETS_TO_CACHE = [
+  './',
+  './index.html',
+  './teachers.html',
+  './privacy.html',
+  './script.js',
+  './answers.json',
+  './manifest.json',
+  './icon-192.png'
 ];
 
-// Install Event
-self.addEventListener('install', (e) => {
-    self.skipWaiting();
-    e.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(ASSETS).catch((err) => {
-                console.warn('PWA Cache Warning: One or more assets failed to cache:', err);
-            });
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames.map((cacheName) => {
+          if (cacheName !== CACHE_NAME) {
+            return caches.delete(cacheName);
+          }
         })
-    );
+      );
+    })
+  );
+  self.clients.claim();
 });
 
-// Activate Event: Delete old caches (v1, v2) so iOS loads the fresh script.js!
-self.addEventListener('activate', (e) => {
-    e.waitUntil(
-        caches.keys().then((keys) => {
-            return Promise.all(
-                keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-            );
-        }).then(() => self.clients.claim())
-    );
-});
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
 
-// Fetch Event: Network-first for HTML/JS so updates always go live immediately
-self.addEventListener('fetch', (e) => {
-    if (!e.request.url.startsWith('http')) return;
-
-    e.respondWith(
-        fetch(e.request)
-            .then((networkResponse) => {
-                const copy = networkResponse.clone();
-                caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
-                return networkResponse;
-            })
-            .catch(() => caches.match(e.request))
-    );
+  event.respondWith(
+    fetch(event.request)
+      .then((networkResponse) => {
+        const responseClone = networkResponse.clone();
+        caches.open(CACHE_NAME).then((cache) => {
+          cache.put(event.request, responseClone);
+        });
+        return networkResponse;
+      })
+      .catch(() => caches.match(event.request))
+  );
 });
