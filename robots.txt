@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://wordblurts.com/sitemap.xml
+Sitemap: https://shoutwords.tech/sitemap.xml
