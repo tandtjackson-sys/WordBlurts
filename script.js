@@ -1548,7 +1548,7 @@ function startTimer() {
         const glowRgba = "rgba(250, 204, 21, 0.85)";
         if (timerEl) {
             timerEl.style.color = on ? pulseColor : "#ffffff";
-            timerEl.style.textShadow = on ? `0 0 20px ${pulseColor}, 0 0 40px${pulseColor}` : "none";
+            timerEl.style.textShadow = on ? `0 0 20px ${pulseColor}, 0 0 40px ${pulseColor}` : "none";
             timerEl.style.transform = on ? "scale(1.18)" : "scale(1.0)";
         }
         if (mainContainer) {
@@ -2148,4 +2148,557 @@ function showDailyResults(totalScore, streak, resultsArray) {
             : 'Tell us what you Shouted! (Optional)';
         const roundPrefix = isEs ? 'R' : 'R';
 
-        let breakdownHTML = `<div style="font-weight: bold; margin-bottom: 8px; color: #ffd700; text
+        let breakdownHTML = `<div style="font-weight: bold; margin-bottom: 8px; color: #ffd700; text-align: center;">${headerText}</div>`;
+        dailyDeckPrompts.slice(0, 10).forEach((p, idx) => {
+            const topicText = p.topic || p.prompt || (isEs ? `Ronda ${idx + 1}` : `Round ${idx + 1}`);
+            const letterText = p.letter || "";
+            const savedAns = (window.dailyRoundAnswers && window.dailyRoundAnswers[idx]) ? window.dailyRoundAnswers[idx] : lockedAnswers[idx] || "";
+            const escapedAns = String(savedAns).replace(/"/g, '&quot;');
+            breakdownHTML += `
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px;">
+                    <span style="flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${roundPrefix}${idx + 1}: ${topicText} (${letterText})</span>
+                    <input type="text" class="round-answer-input" data-round="${idx}" value="${escapedAns}" placeholder="${inputPlaceholder}" style="width: 170px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem;" />
+                </div>
+            `;
+        });
+        breakdownContainer.innerHTML = breakdownHTML;
+
+        breakdownContainer.querySelectorAll('.round-answer-input').forEach(input => {
+            input.oninput = (e) => {
+                const rIdx = parseInt(e.target.getAttribute('data-round'), 10);
+                if (!Number.isInteger(rIdx)) return;
+                if (!window.dailyRoundAnswers || typeof window.dailyRoundAnswers !== 'object') {
+                    window.dailyRoundAnswers = {};
+                }
+                window.dailyRoundAnswers[rIdx] = e.target.value;
+
+                const orderedAnswers = buildLockedAnswersArray();
+                localStorage.setItem(
+                    STORAGE_KEYS.COMPLETED_DATA,
+                    JSON.stringify({
+                        dateStr: savedGameDateStr,
+                        score: totalAnswers,
+                        resultsArray: orderedAnswers,
+                        scoredRounds: Array.isArray(window.dailyRoundScored) ? window.dailyRoundScored : [],
+                        timeSpent: 0
+                    })
+                );
+            };
+        });
+    }
+
+    let shareBlurtsWrap = document.getElementById('share-your-blurts-wrap');
+    if (!shareBlurtsWrap && modalCard) {
+        shareBlurtsWrap = document.createElement('div');
+        shareBlurtsWrap.id = 'share-your-blurts-wrap';
+        shareBlurtsWrap.style.cssText = "margin-top: 10px; text-align: center;";
+        shareBlurtsWrap.innerHTML = `
+            <button type="button" id="share-your-blurts-btn" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: #2563eb; color: #fff; font-weight: bold; font-size: 0.95rem;"></button>
+            <div id="global-blurt-countdown" style="margin-top: 8px; font-size: 0.85rem; color: #cbd5e1;"></div>
+        `;
+        const challengeBtnRef = document.getElementById('challenge-friend-btn');
+        if (challengeBtnRef && challengeBtnRef.parentElement === modalCard) {
+            challengeBtnRef.insertAdjacentElement('afterend', shareBlurtsWrap);
+        } else {
+            modalCard.appendChild(shareBlurtsWrap);
+        }
+    }
+
+    const shareBlurtsBtn = document.getElementById('share-your-blurts-btn');
+    const countdownEl = document.getElementById('global-blurt-countdown');
+    if (window.blurtCountdownInterval) {
+        clearInterval(window.blurtCountdownInterval);
+    }
+
+    const syncSpoilerLockState = () => {
+        const currentEasternDate = getEasternDateStr();
+        const isUnlocked = Boolean(savedGameDateStr && savedGameDateStr < currentEasternDate);
+
+        if (shareBlurtsBtn) {
+            if (isUnlocked) {
+                shareBlurtsBtn.disabled = false;
+                shareBlurtsBtn.style.opacity = '1';
+                shareBlurtsBtn.style.cursor = 'pointer';
+                shareBlurtsBtn.textContent = isEs ? '🗣️ ¡Comparte tus Gritos!' : '🗣️ Share Your Shouts!';
+            } else {
+                shareBlurtsBtn.disabled = true;
+                shareBlurtsBtn.style.opacity = '0.45';
+                shareBlurtsBtn.style.cursor = 'not-allowed';
+                shareBlurtsBtn.textContent = isEs ? '🔒 Bloqueo de spoilers (Mañana)' : '🔒 Spoiler Lock (Unlocks Tomorrow)';
+            }
+        }
+
+        if (countdownEl) {
+            const remaining = getCountdownToEasternMidnight();
+            countdownEl.innerHTML = isEs
+                ? `⏳ Próximo Día Global de Gritos en: <strong>${remaining}</strong><br><span style="display: inline-block; margin-top: 3px; font-size: 1.1rem; color: #94a3b8;">Cada día termina a medianoche, hora del Este, EE. UU.</span>`
+                : `⏳ Next Global Shout Day in: <strong>${remaining}</strong><br><span style="display: inline-block; margin-top: 3px; font-size: 1.1rem; color: #94a3b8;">Each day ends at midnight, Eastern Time, U.S.A.</span>`;
+        }
+    };
+
+    syncSpoilerLockState();
+    window.blurtCountdownInterval = setInterval(syncSpoilerLockState, 1000);
+
+    modal.style.padding = '20px';
+    const card = modal.querySelector('.modal-card');
+    if (card) {
+        card.style.width = '92vw';
+        card.style.maxWidth = '540px';
+        card.style.padding = '26px 24px';
+        card.style.borderRadius = '18px';
+        card.style.fontSize = '1.08rem';
+    }
+
+    const modalTitle = card ? card.querySelector('h1, h2, h3, .modal-title') : null;
+    if (modalTitle) {
+        modalTitle.style.fontSize = '1.85rem';
+        modalTitle.style.marginBottom = '14px';
+    }
+
+    if (scoreEl) {
+        scoreEl.style.fontSize = '1.85rem';
+        scoreEl.style.fontWeight = '800';
+    }
+    if (streakEl) {
+        streakEl.style.fontSize = '1.65rem';
+        streakEl.style.fontWeight = '800';
+    }
+
+    if (emojiEl) {
+        emojiEl.style.whiteSpace = 'nowrap';
+        emojiEl.style.fontSize = '1.5rem';
+        emojiEl.style.letterSpacing = '4px';
+        emojiEl.style.margin = '12px 0';
+        emojiEl.style.display = 'block';
+        emojiEl.style.textAlign = 'center';
+    }
+
+    if (breakdownContainer) {
+        breakdownContainer.style.maxHeight = '230px';
+        breakdownContainer.style.fontSize = '1rem';
+        breakdownContainer.style.padding = '12px 6px';
+        breakdownContainer.querySelectorAll('.round-answer-input').forEach(inp => {
+            inp.style.width = '200px';
+            inp.style.padding = '7px 10px';
+            inp.style.fontSize = '0.95rem';
+        });
+    }
+
+    ['share-results-btn', 'challenge-friend-btn', 'share-your-blurts-btn'].forEach(btnId => {
+        const b = document.getElementById(btnId);
+        if (b) {
+            b.style.padding = '13px 16px';
+            b.style.fontSize = '1.08rem';
+            b.style.borderRadius = '10px';
+        }
+    });
+
+    if (card) {
+        card.querySelectorAll('p, div, span').forEach(el => {
+            const txt = (el.textContent || '').trim();
+            if (
+                txt === 'Come back tomorrow for the next Daily Shout!' ||
+                txt === '¡Vuelve mañana para el próximo Grito Diario!'
+            ) {
+                el.style.fontSize = '1.15rem';
+                el.style.lineHeight = '1.4';
+            }
+        });
+    }
+
+    if (countdownEl) {
+        countdownEl.style.fontSize = '1.15rem';
+        countdownEl.style.lineHeight = '1.45';
+        countdownEl.style.marginTop = '12px';
+
+        const subLine = countdownEl.querySelector('span');
+        if (subLine) {
+            subLine.style.display = 'inline-block';
+            subLine.style.marginTop = '3px';
+            subLine.style.fontSize = '1.1rem';
+        }
+    }
+
+    modal.style.display = 'flex';
+
+    const closeBtn = document.getElementById('close-modal-btn');
+    if (closeBtn) {
+        closeBtn.onclick = () => {
+            if (window.blurtCountdownInterval) clearInterval(window.blurtCountdownInterval);
+            modal.style.display = 'none';
+        };
+    }
+
+    modal.onclick = (e) => {
+        if (e.target === modal) {
+            if (window.blurtCountdownInterval) clearInterval(window.blurtCountdownInterval);
+            modal.style.display = 'none';
+        }
+    };
+
+    const shareBtn = document.getElementById('share-results-btn');
+    if (shareBtn) {
+        shareBtn.onclick = async () => {
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: isEs ? '¡GritaPalabras! Diario' : 'ShoutWords! Daily',
+                        text: richShareText,
+                        url: 'https://shoutwords.tech'
+                    });
+                } catch (err) {
+                    console.log("Share dismissed or failed:", err);
+                }
+            } else if (navigator.clipboard) {
+                await navigator.clipboard.writeText(richShareText);
+                const originalText = shareBtn.textContent;
+                shareBtn.textContent = isEs ? "📋 ¡Copiado al portapapeles!" : "📋 Copied to Clipboard!";
+                setTimeout(() => { shareBtn.textContent = originalText; }, 2500);
+            }
+        };
+    }
+
+    if (shareBlurtsBtn) {
+        shareBlurtsBtn.onclick = async () => {
+            if (shareBlurtsBtn.disabled) return;
+
+            const currentAnswers = buildLockedAnswersArray();
+            const lines = [];
+            for (let i = 0; i < 10; i++) {
+                const promptObj = (Array.isArray(dailyDeckPrompts) && dailyDeckPrompts[i]) ? dailyDeckPrompts[i] : null;
+                const topicLabel = promptObj ? (promptObj.topic || promptObj.prompt || (isEs ? `Ronda ${i + 1}` : `Round ${i + 1}`)) : (isEs ? `Ronda ${i + 1}` : `Round ${i + 1}`);
+                const letterLabel = promptObj && promptObj.letter ? ` (${promptObj.letter})` : '';
+                const ansText = (currentAnswers[i] && currentAnswers[i].trim()) ? currentAnswers[i].trim() : '—';
+                const mark = (Array.isArray(window.dailyRoundScored) && window.dailyRoundScored[i]) ? '🟩' : '🟨';
+                lines.push(`${mark} R${i + 1}: ${topicLabel}${letterLabel} → ${ansText}`);
+            }
+
+            const blurtsSharePayload = isEs
+                ? `🗣️ Mis Gritos (${savedGameDateStr}) — ${totalAnswers} respuestas (${roundsScored}/10)\n${emojiRow}\n${lines.join('\n')}\nJuega gratis: https://shoutwords.tech`
+                : `🗣️ My Shouts (${savedGameDateStr}) — ${totalAnswers} answers (${roundsScored}/10)\n${emojiRow}\n${lines.join('\n')}\nPlay free: https://shoutwords.tech`;
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: isEs ? 'Mis Gritos - ¡GritaPalabras!' : 'My Shouts - ShoutWords!',
+                        text: blurtsSharePayload,
+                        url: 'https://shoutwords.tech'
+                    });
+                } catch (err) {
+                    console.log("Shouts share dismissed or failed:", err);
+                }
+            } else if (navigator.clipboard) {
+                await navigator.clipboard.writeText(blurtsSharePayload);
+                const prevLabel = shareBlurtsBtn.textContent;
+                shareBlurtsBtn.textContent = isEs ? "📋 ¡Gritos copiados!" : "📋 Shouts Copied!";
+                setTimeout(() => { shareBlurtsBtn.textContent = prevLabel; }, 2500);
+            }
+        };
+    }
+
+    const challengeBtn = document.getElementById('challenge-friend-btn');
+    if (challengeBtn) {
+        challengeBtn.onclick = async () => {
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: isEs ? 'Reto - ¡GritaPalabras!' : 'Challenge - ShoutWords!',
+                        text: challengeText,
+                        url: 'https://shoutwords.tech'
+                    });
+                } catch (err) {
+                    console.log("Challenge dismissed or failed:", err);
+                }
+            } else if (navigator.clipboard) {
+                await navigator.clipboard.writeText(challengeText);
+                const originalText = challengeBtn.textContent;
+                challengeBtn.textContent = isEs ? "⚔️ ¡Reto copiado!" : "⚔️ Challenge Copied!";
+                setTimeout(() => { challengeBtn.textContent = originalText; }, 2500);
+            }
+        };
+    }
+}
+
+// ==========================================
+// AD & UTILITY MANAGEMENT
+// ==========================================
+function triggerInterstitialAd() {
+    if (window.googletag && googletag.apiReady) {
+        googletag.cmd.push(function() {
+            googletag.display('interstitial-ad-slot');
+        });
+    }
+}
+
+function refreshAds() {
+    if (document.hidden) return;
+    const now = Date.now();
+    if (now - lastAdRefreshTime >= AD_REFRESH_INTERVAL) {
+        if (window.adsbygoogle && Array.isArray(window.adsbygoogle)) {
+            try {
+                (adsbygoogle = window.adsbygoogle || []).push({});
+                lastAdRefreshTime = now;
+            } catch (e) {}
+        }
+    }
+}
+
+window.dailyRoundScored = window.dailyRoundScored || Array(10).fill(false);
+
+function adjustScore(team, delta) {
+    const el = document.getElementById(team + "Score");
+    if (el) {
+        let current = parseInt(el.innerText, 10) || 0;
+        const newScore = Math.max(0, current + delta);
+        el.innerText = newScore;
+
+        if (delta > 0) {
+            if (typeof playSlideUp === 'function') {
+                playSlideUp();
+            }
+
+            const activeDaily = (typeof window.isDailyMode !== 'undefined' && window.isDailyMode) ||
+                                (typeof isDailyMode !== 'undefined' && isDailyMode);
+
+            if (activeDaily && typeof dailyCurrentIndex !== 'undefined') {
+                const parsedIndex = parseInt(dailyCurrentIndex, 10);
+                const roundIdx = Math.max(0, Math.min(9, (Number.isFinite(parsedIndex) ? parsedIndex : 1) - 1));
+
+                if (!window.dailyRoundAnswers || typeof window.dailyRoundAnswers !== 'object') {
+                    window.dailyRoundAnswers = {};
+                }
+
+                if (team === 'team1') {
+                    window.dailyRoundScored[roundIdx] = true;
+                }
+
+                const promptArea = document.getElementById('promptDisplay') || document.getElementById('topic-display') || document.getElementById('topic');
+                if (promptArea && !document.getElementById('live-round-answer-input')) {
+                    const inputWrapper = document.createElement('div');
+                    inputWrapper.id = 'live-round-answer-input-wrapper';
+                    inputWrapper.style.cssText = "margin-top: 14px; text-align: center;";
+                    inputWrapper.innerHTML = `
+                        <input type="text" id="live-round-answer-input" placeholder="Tell us what you Shouted! (Optional)" style="width: 80%; max-width: 280px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 8px 12px; border-radius: 6px; font-size: 1rem; text-align: center;" />
+                    `;
+                    promptArea.appendChild(inputWrapper);
+
+                    const liveInput = document.getElementById('live-round-answer-input');
+                    liveInput.value = window.dailyRoundAnswers[roundIdx] || '';
+                    liveInput.oninput = (e) => {
+                        window.dailyRoundAnswers[roundIdx] = e.target.value;
+                    };
+                }
+            }
+        } else if (delta < 0 && current > 0) {
+            if (typeof playSlideDown === 'function') {
+                playSlideDown();
+            }
+        }
+    }
+}
+
+function resetScores() {
+    const t1 = document.getElementById('team1Score');
+    const t2 = document.getElementById('team2Score');
+    const hadPoints =
+        (t1 && (parseInt(t1.innerText, 10) || 0) > 0) ||
+        (t2 && (parseInt(t2.innerText, 10) || 0) > 0);
+
+    if (t1) t1.innerText = '0';
+    if (t2) t2.innerText = '0';
+
+    if (hadPoints && typeof playSlideDown === 'function') {
+        playSlideDown();
+    }
+
+    if (typeof triggerInterstitialAd === 'function') {
+        triggerInterstitialAd();
+    }
+}
+
+// ==========================================
+// 9. EVENT LISTENERS & INITIALIZATION
+// ==========================================
+function resetGameState() {
+    if (typeof countdownInterval !== 'undefined' && countdownInterval !== null) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+    }
+
+    if (typeof isRoundActive !== 'undefined') {
+        isRoundActive = false;
+    }
+
+    const playBtn = document.getElementById('playBtn') || document.getElementById('start-btn');
+    if (playBtn) {
+        playBtn.disabled = false;
+        playBtn.style.opacity = "1";
+        playBtn.style.cursor = "pointer";
+        const activeLang = window.currentLang || 'en';
+        playBtn.textContent = (activeLang === 'es') ? '¡JUGAR!' : 'PLAY!';
+        playBtn.onclick = () => {
+            if (window.isDailyMode) {
+                if (!Array.isArray(dailyDeckPrompts) || dailyDeckPrompts.length === 0) {
+                    if (typeof initDailyMode === 'function' && !initDailyMode()) return;
+                }
+            }
+            if (typeof playRound === 'function') {
+                playRound();
+            }
+        };
+    }
+
+    if (typeof syncYesterdayBlurtsButton === 'function') {
+        syncYesterdayBlurtsButton();
+    }
+}
+
+function initWordBlurts() {
+    const savedLang = localStorage.getItem("wordblurts_lang") || "en";
+    window.currentLang = savedLang;
+    if (typeof switchLanguage === 'function') {
+        switchLanguage(savedLang);
+    }
+
+    const randomModeBtn = document.getElementById('randomModeBtn');
+    const dailyModeBtn = document.getElementById('dailyModeBtn');
+
+    if (randomModeBtn && dailyModeBtn) {
+        randomModeBtn.style.opacity = "1";
+        dailyModeBtn.style.opacity = "0.7";
+
+        randomModeBtn.onclick = () => {
+            window.isTransitioning = false;
+            isRoundActive = false;
+            resetGameState();
+            setGameMode('classic');
+            randomModeBtn.style.opacity = "1";
+            dailyModeBtn.style.opacity = "0.7";
+            if (typeof stopEverything === 'function') stopEverything();
+
+            const promptEl = document.getElementById('promptDisplay');
+            if (promptEl) {
+                promptEl.innerHTML = `<div style="font-size: 1.5rem; color: #94a3b8; text-align: center;">
+                    ${window.currentLang === 'es' ? '¡Presiona Jugar para comenzar!' : 'Press Play to Start!'}
+                </div>`;
+            }
+            const letterEl = document.getElementById('letterDisplay') || document.getElementById('letter');
+            if (letterEl) letterEl.innerText = "-";
+            const counterEl = document.getElementById('roundCounter');
+            if (counterEl) counterEl.style.display = 'none';
+        };
+
+        dailyModeBtn.onclick = () => {
+            window.isTransitioning = false;
+            isRoundActive = false;
+            resetGameState();
+            setGameMode('daily');
+            if (window.isDailyMode) {
+                dailyModeBtn.style.opacity = "1";
+                randomModeBtn.style.opacity = "0.7";
+            }
+        };
+    }
+
+    const playBtn = document.getElementById('playBtn') || document.getElementById('start-btn');
+    if (playBtn) {
+        playBtn.onclick = () => {
+            if (window.isDailyMode) {
+                if (!Array.isArray(dailyDeckPrompts) || dailyDeckPrompts.length === 0) {
+                    if (typeof initDailyMode === 'function' && !initDailyMode()) return;
+                }
+            }
+            if (typeof playRound === 'function') {
+                playRound();
+            }
+        };
+    }
+
+    if (typeof syncYesterdayBlurtsButton === 'function') {
+        syncYesterdayBlurtsButton();
+    }
+}
+
+initWordBlurts();
+
+// ==========================================
+// 10. PWA INSTALL PROMPT & SERVICE WORKER
+// ==========================================
+let deferredPrompt = null;
+const pwaBanner = document.getElementById('pwaInstallBanner');
+const pwaInstallBtn = document.getElementById('pwaInstallBtn');
+const pwaDismissBtn = document.getElementById('pwaDismissBtn');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!localStorage.getItem('pwaPromptDismissed') && pwaBanner) {
+        pwaBanner.classList.remove('hidden');
+    }
+});
+
+if (pwaInstallBtn) {
+    pwaInstallBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        if (pwaBanner) pwaBanner.classList.add('hidden');
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+    });
+}
+
+if (pwaDismissBtn) {
+    pwaDismissBtn.addEventListener('click', () => {
+        if (pwaBanner) pwaBanner.classList.add('hidden');
+        localStorage.setItem('pwaPromptDismissed', Date.now());
+    });
+}
+
+window.addEventListener('appinstalled', () => {
+    if (pwaBanner) pwaBanner.classList.add('hidden');
+    deferredPrompt = null;
+});
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(err => {});
+    });
+}
+
+// ==========================================
+// 11. GLOBAL WINDOW EXPORTS & UI SYNC
+// ==========================================
+window.toggleLanguage = toggleLanguage;
+window.switchLanguage = switchLanguage;
+window.toggleRules = toggleRules;
+window.openAboutModal = openAboutModal;
+window.playRound = playRound;
+window.startNewRound = startNewRound;
+window.adjustScore = adjustScore;
+window.resetScores = resetScores;
+window.toggleFullScreen = toggleFullScreen;
+
+if (typeof syncLanguageState === 'function') {
+    window.syncLanguageState = syncLanguageState;
+}
+if (typeof applyFooterLanguage === 'function') {
+    window.applyFooterLanguage = applyFooterLanguage;
+}
+if (typeof applyRoomBarLanguage === 'function') {
+    window.applyRoomBarLanguage = applyRoomBarLanguage;
+}
+
+function applyWordBlurtsFixes() {
+    const dailyBtn = document.getElementById('daily-mode-btn') || document.getElementById('dailyModeBtn') || document.querySelector('[data-mode="daily"]');
+    const isDaily = (typeof isDailyMode !== 'undefined' && Boolean(isDailyMode)) ||
+                    (typeof window.isDailyMode !== 'undefined' && Boolean(window.isDailyMode)) ||
+                    (dailyBtn && (dailyBtn.classList.contains('active') || dailyBtn.getAttribute('aria-pressed') === 'true'));
+
+    const isEs = (window.currentLang === 'es') || (typeof currentLang !== 'undefined' && currentLang === 'es');
+    const scoreLabel = document.getElementById('score-label-1') || document.querySelector('.team-label') || document.querySelector('.score-label');
+    const team2ScoreEl = document.getElementById('team2Score') || document.getElementById('score2') || document.getElementById('player2Score');
+    const team2Card = team2ScoreEl ? (team2ScoreEl.closest('.team-score-card') || team2ScoreEl.parentElement) : document.querySelectorAll('.team-score-card')[1];
+    const allScoreCards = document.querySelectorAll('.team-score-card');
+
+    if (isDaily) {
+        if (team2Card) team2Card.style.setProperty
