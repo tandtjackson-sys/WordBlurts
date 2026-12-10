@@ -1160,7 +1160,6 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 function drawNextCombo() {
-    // Standard Random or Seeded Room Mode logic
     if (comboDeck.length === 0) {
         comboDeck = generateDeck();
     }
@@ -1170,13 +1169,8 @@ function drawNextCombo() {
         return { topic: "Ready", letter: "A" };
     }
 
-    // Use deterministic seeded math if a Room Code is active, otherwise normal Math.random()
-    const randVal = (window.activeRoomCode && window.activeRoomCode.length > 0)
-        ? nextSeededRandom()
-        : Math.random();
-
-    const index = Math.floor(randVal * comboDeck.length);
-    const chosenCombo = comboDeck.splice(index, 1)[0];
+    // generateDeck() already shuffled deterministically for Room Codes (and randomly for Classic)
+    const chosenCombo = comboDeck.pop();
 
     if (chosenCombo) {
         window.currentActiveLetter = chosenCombo.letter;
