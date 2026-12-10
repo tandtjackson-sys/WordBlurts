@@ -2041,13 +2041,18 @@ function initDailyMode() {
 
     const dailyMessageEl = document.getElementById('dailyMessage') || document.getElementById('promptDisplay');
     if (dailyMessageEl) {
+        dailyMessageEl.style.display = 'flex';
+        dailyMessageEl.style.flexDirection = 'column';
+        dailyMessageEl.style.alignItems = 'center';
+        dailyMessageEl.style.justifyContent = 'center';
+        dailyMessageEl.style.gap = '6px';
         dailyMessageEl.innerHTML = isEs
             ? `
-                <div style="font-size: 1.5rem; font-weight: bold; color: #ffd700; margin-bottom: 8px; text-align: center;">¡Los Gritos Diarios están listos!</div>
+                <div style="font-size: 1.5rem; font-weight: bold; color: #ffd700; text-align: center;">¡Los Gritos Diarios están listos!</div>
                 <div style="font-size: 1.1rem; color: #cbd5e1; text-align: center;">Presiona Jugar para comenzar la Ronda ${startIdx + 1}.</div>
             `
             : `
-                <div style="font-size: 1.5rem; font-weight: bold; color: #ffd700; margin-bottom: 8px; text-align: center;">Daily Shouts are ready!</div>
+                <div style="font-size: 1.5rem; font-weight: bold; color: #ffd700; text-align: center;">Daily Shouts are ready!</div>
                 <div style="font-size: 1.1rem; color: #cbd5e1; text-align: center;">Press Play to start Round ${startIdx + 1}.</div>
             `;
     }
