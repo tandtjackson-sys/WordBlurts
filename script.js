@@ -2224,17 +2224,23 @@ function showDailyResults(totalScore, streak, resultsArray) {
                 ? (isEs ? '¡Buena partida!' : 'Solid run!')
                 : (isEs ? '¡Día difícil!' : 'Tough board today!');
 
+    const dateParts = String(savedGameDateStr || '').split('-');
+    const formattedShareDate = (dateParts.length === 3)
+        ? `${dateParts[1]}/${dateParts[2]}/${dateParts[0]}`
+        : savedGameDateStr;
+
     const richShareText = isEs
-        ? `🧩 ¡GritaPalabras! Gritos Diarios (${savedGameDateStr})\n${emojiRow}\nRespuestas correctas: ${totalAnswers} (${roundsScored}/10 rondas) • Racha: 🔥 ${streakVal}\n${scoreTagline}\nJuega gratis: https://shoutwords.tech`
-        : `🧩 ShoutWords! Daily Shouts (${savedGameDateStr})\n${emojiRow}\nCorrect Answers: ${totalAnswers} (${roundsScored}/10 rounds) • Streak: 🔥 ${streakVal}\n${scoreTagline}\nPlay free: https://shoutwords.tech`;
+        ? `🧩 ¡GritaPalabras! Gritos Diarios (${formattedShareDate})\n${emojiRow}\nRespuestas correctas: ${totalAnswers} (${roundsScored}/10 rondas) • Racha: 🔥 ${streakVal}\n${scoreTagline}\nJuega gratis en: www.ShoutWords.tech`
+        : `🧩 ShoutWords! Daily Shouts (${formattedShareDate})\n${emojiRow}\nCorrect Answers: ${totalAnswers} (${roundsScored}/10 rounds) • Streak: 🔥 ${streakVal}\n${scoreTagline}\nPlay for free at: www.ShoutWords.tech`;
 
     const challengeText = isEs
-        ? `⚔️ ¡Conseguí ${totalAnswers} respuestas (${roundsScored}/10 rondas) en los Gritos Diarios de hoy! ¿Puedes superar mi puntuación?\nJuega gratis en shoutwords.tech`
-        : `⚔️ I scored ${totalAnswers} answers (${roundsScored}/10 rounds) in today's Daily Shouts! Can you beat my score?\nPlay for free at shoutwords.tech`;
+        ? `⚔️ ¡Conseguí ${totalAnswers} respuestas (${roundsScored}/10 rondas) en los Gritos Diarios de hoy! ¿Puedes superar mi puntuación?\nJuega gratis en: www.ShoutWords.tech`
+        : `⚔️ I scored ${totalAnswers} answers (${roundsScored}/10 rounds) in today's Daily Shouts! Can you beat my score?\nPlay for free at: www.ShoutWords.tech`;
 
     const scoreEl = document.getElementById('res-score');
     if (scoreEl) {
-        scoreEl.innerHTML = `${totalAnswers} <span style="font-size: 0.72em; opacity: 0.85;">(${roundsScored}/10)</span>`;
+        const roundsWord = isEs ? 'rondas' : 'rounds';
+        scoreEl.innerHTML = `${totalAnswers} <span style="font-size: 0.62em; opacity: 0.85;">(${roundsScored}/10 ${roundsWord})</span>`;
     }
 
     const timeEl = document.getElementById('res-time');
@@ -2510,8 +2516,7 @@ function showDailyResults(totalScore, streak, resultsArray) {
                 try {
                     await navigator.share({
                         title: isEs ? '¡GritaPalabras! Diario' : 'ShoutWords! Daily',
-                        text: richShareText,
-                        url: 'https://shoutwords.tech'
+                        text: richShareText
                     });
                 } catch (err) {
                     console.log("Share dismissed or failed:", err);
@@ -2541,8 +2546,8 @@ function showDailyResults(totalScore, streak, resultsArray) {
             }
 
             const blurtsSharePayload = isEs
-                ? `🗣️ Mis Gritos (${savedGameDateStr}) — ${totalAnswers} respuestas (${roundsScored}/10)\n${emojiRow}\n${lines.join('\n')}\nJuega gratis: https://shoutwords.tech`
-                : `🗣️ My Shouts (${savedGameDateStr}) — ${totalAnswers} answers (${roundsScored}/10)\n${emojiRow}\n${lines.join('\n')}\nPlay free: https://shoutwords.tech`;
+                ? `🗣️ Mis Gritos (${formattedShareDate}) — ${totalAnswers} respuestas (${roundsScored}/10 rondas)\n${emojiRow}\n${lines.join('\n')}\nJuega gratis en: www.ShoutWords.tech`
+                : `🗣️ My Shouts (${formattedShareDate}) — ${totalAnswers} answers (${roundsScored}/10 rounds)\n${emojiRow}\n${lines.join('\n')}\nPlay for free at: www.ShoutWords.tech`;
 
             if (navigator.share) {
                 try {
@@ -2569,8 +2574,7 @@ function showDailyResults(totalScore, streak, resultsArray) {
                 try {
                     await navigator.share({
                         title: isEs ? 'Reto - ¡GritaPalabras!' : 'Challenge - ShoutWords!',
-                        text: challengeText,
-                        url: 'https://shoutwords.tech'
+                        text: challengeText
                     });
                 } catch (err) {
                     console.log("Challenge dismissed or failed:", err);
