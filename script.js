@@ -2098,12 +2098,22 @@ function showDailyResults(totalScore, streak, resultsArray) {
                 : (isEs ? '¡Día difícil!' : 'Tough board today!');
 
     const richShareText = isEs
-        ? `🧩 ¡GritaPalabras! Gritos Diarios (${savedGameDateStr})\n${emojiRow}\nRespuestas correctas: ${totalAnswers} (${roundsScored}/10 rondas) • Racha: 🔥 ${streakVal}\n${scoreTagline}\nJuega gratis: https://shoutwords.tech`
-        : `🧩 ShoutWords! Daily Shouts (${savedGameDateStr})\n${emojiRow}\nCorrect Answers: ${totalAnswers} (${roundsScored}/10 rounds) • Streak: 🔥 ${streakVal}\n${scoreTagline}\nPlay free: https://shoutwords.tech`;
+        ? `🧩 ¡GritaPalabras! Gritos Diarios (${savedGameDateStr})
+${emojiRow}
+Respuestas correctas: ${totalAnswers} (${roundsScored}/10 rondas) • Racha: 🔥 ${streakVal}
+${scoreTagline}
+Juega gratis: https://shoutwords.tech`
+        : `🧩 ShoutWords! Daily Shouts (${savedGameDateStr})
+${emojiRow}
+Correct Answers: ${totalAnswers} (${roundsScored}/10 rounds) • Streak: 🔥 ${streakVal}
+${scoreTagline}
+Play free: https://shoutwords.tech`;
 
     const challengeText = isEs
-        ? `⚔️ ¡Conseguí ${totalAnswers} respuestas (${roundsScored}/10 rondas) en los Gritos Diarios de hoy! ¿Puedes superar mi puntuación?\nJuega gratis en shoutwords.tech`
-        : `⚔️ I scored ${totalAnswers} answers (${roundsScored}/10 rounds) in today's Daily Shouts! Can you beat my score?\nPlay for free at shoutwords.tech`;
+        ? `⚔️ ¡Conseguí ${totalAnswers} respuestas (${roundsScored}/10 rondas) en los Gritos Diarios de hoy! ¿Puedes superar mi puntuación?
+Juega gratis en shoutwords.tech`
+        : `⚔️ I scored ${totalAnswers} answers (${roundsScored}/10 rounds) in today's Daily Shouts! Can you beat my score?
+Play for free at shoutwords.tech`;
 
     const scoreEl = document.getElementById('res-score');
     if (scoreEl) {
@@ -2374,8 +2384,16 @@ function showDailyResults(totalScore, streak, resultsArray) {
             }
 
             const blurtsSharePayload = isEs
-                ? `🗣️ Mis Gritos (${savedGameDateStr}) — ${totalAnswers} respuestas (${roundsScored}/10)\n${emojiRow}\n${lines.join('\n')}\nJuega gratis: https://shoutwords.tech`
-                : `🗣️ My Shouts (${savedGameDateStr}) — ${totalAnswers} answers (${roundsScored}/10)\n${emojiRow}\n${lines.join('\n')}\nPlay free: https://shoutwords.tech`;
+                ? `🗣️ Mis Gritos (${savedGameDateStr}) — ${totalAnswers} respuestas (${roundsScored}/10)
+${emojiRow}
+${lines.join('
+')}
+Juega gratis: https://shoutwords.tech`
+                : `🗣️ My Shouts (${savedGameDateStr}) — ${totalAnswers} answers (${roundsScored}/10)
+${emojiRow}
+${lines.join('
+')}
+Play free: https://shoutwords.tech`;
 
             if (navigator.share) {
                 try {
@@ -2701,4 +2719,72 @@ function applyWordBlurtsFixes() {
     const allScoreCards = document.querySelectorAll('.team-score-card');
 
     if (isDaily) {
-        if (team2Card) team2Card.style.setProperty
+        if (team2Card) team2Card.style.setProperty('display', 'none', 'important');
+        allScoreCards.forEach(card => {
+            if (card !== team2Card) {
+                card.style.maxWidth = '380px';
+                card.style.margin = '0 auto';
+                card.style.width = '100%';
+            }
+        });
+        if (scoreLabel) scoreLabel.textContent = isEs ? "Puntuación total hasta ahora:" : "Total score so far:";
+    } else {
+        if (team2Card) {
+            team2Card.style.removeProperty('display');
+            team2Card.hidden = false;
+            team2Card.classList.remove('hidden');
+        }
+        allScoreCards.forEach(card => {
+            card.style.removeProperty('display');
+            card.style.maxWidth = '';
+            card.style.margin = '';
+            card.style.width = '';
+        });
+        if (scoreLabel) scoreLabel.textContent = isEs ? "Jugador / Equipo 1" : "Player / Team 1";
+    }
+
+    const guessInput = document.getElementById('live-round-answer-input') || document.querySelector('.guess-input') || document.getElementById('guessInput');
+    if (guessInput) {
+        guessInput.style.width = '100%';
+        guessInput.style.maxWidth = '340px';
+        guessInput.style.minWidth = '220px';
+        guessInput.style.boxSizing = 'border-box';
+        guessInput.style.padding = '10px 16px';
+        guessInput.style.fontSize = '14px';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const savedLang = (localStorage.getItem("wordblurts_lang") === "es") ? "es" : "en";
+
+    if (typeof syncLanguageState === 'function') {
+        syncLanguageState(savedLang);
+    } else {
+        window.currentLang = savedLang;
+        if (typeof currentLang !== 'undefined') {
+            currentLang = savedLang;
+        }
+    }
+
+    if (savedLang === 'es' && typeof switchLanguage === 'function') {
+        switchLanguage('es');
+    } else if (typeof updateStaticUI === 'function') {
+        updateStaticUI();
+    }
+
+    if (typeof updateFullscreenBtnText === 'function') {
+        updateFullscreenBtnText();
+    }
+
+    if (typeof syncYesterdayBlurtsButton === 'function') {
+        syncYesterdayBlurtsButton();
+    }
+
+    applyWordBlurtsFixes();
+    setTimeout(applyWordBlurtsFixes, 200);
+});
+
+setInterval(applyWordBlurtsFixes, 300);
+document.addEventListener('click', () => {
+    setTimeout(applyWordBlurtsFixes, 50);
+});
