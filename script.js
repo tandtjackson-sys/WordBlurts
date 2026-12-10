@@ -2098,22 +2098,12 @@ function showDailyResults(totalScore, streak, resultsArray) {
                 : (isEs ? '¡Día difícil!' : 'Tough board today!');
 
     const richShareText = isEs
-        ? `🧩 ¡GritaPalabras! Gritos Diarios (${savedGameDateStr})
-${emojiRow}
-Respuestas correctas: ${totalAnswers} (${roundsScored}/10 rondas) • Racha: 🔥 ${streakVal}
-${scoreTagline}
-Juega gratis: https://shoutwords.tech`
-        : `🧩 ShoutWords! Daily Shouts (${savedGameDateStr})
-${emojiRow}
-Correct Answers: ${totalAnswers} (${roundsScored}/10 rounds) • Streak: 🔥 ${streakVal}
-${scoreTagline}
-Play free: https://shoutwords.tech`;
+        ? `🧩 ¡GritaPalabras! Gritos Diarios (${savedGameDateStr})\n${emojiRow}\nRespuestas correctas: ${totalAnswers} (${roundsScored}/10 rondas) • Racha: 🔥 ${streakVal}\n${scoreTagline}\nJuega gratis: https://shoutwords.tech`
+        : `🧩 ShoutWords! Daily Shouts (${savedGameDateStr})\n${emojiRow}\nCorrect Answers: ${totalAnswers} (${roundsScored}/10 rounds) • Streak: 🔥 ${streakVal}\n${scoreTagline}\nPlay free: https://shoutwords.tech`;
 
     const challengeText = isEs
-        ? `⚔️ ¡Conseguí ${totalAnswers} respuestas (${roundsScored}/10 rondas) en los Gritos Diarios de hoy! ¿Puedes superar mi puntuación?
-Juega gratis en shoutwords.tech`
-        : `⚔️ I scored ${totalAnswers} answers (${roundsScored}/10 rounds) in today's Daily Shouts! Can you beat my score?
-Play for free at shoutwords.tech`;
+        ? `⚔️ ¡Conseguí ${totalAnswers} respuestas (${roundsScored}/10 rondas) en los Gritos Diarios de hoy! ¿Puedes superar mi puntuación?\nJuega gratis en shoutwords.tech`
+        : `⚔️ I scored ${totalAnswers} answers (${roundsScored}/10 rounds) in today's Daily Shouts! Can you beat my score?\nPlay for free at shoutwords.tech`;
 
     const scoreEl = document.getElementById('res-score');
     if (scoreEl) {
@@ -2384,16 +2374,8 @@ Play for free at shoutwords.tech`;
             }
 
             const blurtsSharePayload = isEs
-                ? `🗣️ Mis Gritos (${savedGameDateStr}) — ${totalAnswers} respuestas (${roundsScored}/10)
-${emojiRow}
-${lines.join('
-')}
-Juega gratis: https://shoutwords.tech`
-                : `🗣️ My Shouts (${savedGameDateStr}) — ${totalAnswers} answers (${roundsScored}/10)
-${emojiRow}
-${lines.join('
-')}
-Play free: https://shoutwords.tech`;
+                ? `🗣️ Mis Gritos (${savedGameDateStr}) — ${totalAnswers} respuestas (${roundsScored}/10)\n${emojiRow}\n${lines.join('\n')}\nJuega gratis: https://shoutwords.tech`
+                : `🗣️ My Shouts (${savedGameDateStr}) — ${totalAnswers} answers (${roundsScored}/10)\n${emojiRow}\n${lines.join('\n')}\nPlay free: https://shoutwords.tech`;
 
             if (navigator.share) {
                 try {
