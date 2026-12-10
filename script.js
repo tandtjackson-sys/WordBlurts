@@ -14,7 +14,13 @@ const translations = {
         footerAbout: "About",
         footerTeachers: "For Teachers",
         footerPrivacy: "Privacy Policy",
-        footerAdSettings: "Ad Settings"
+        footerAdSettings: "Ad Settings",
+        answersBtn: "💡 Answers",
+        yesterdayBtn: "⏮️ Yesterday's Daily Shouts!",
+        roomPlaceholder: "CODE",
+        roomNewBtn: "💎 New",
+        roomShareBtn: "🔗 Share",
+        roomStatusIdle: "Enter the same code on all phones to sync!"
     },
     es: {
         rulesText: "❓ Cómo jugar",
@@ -22,7 +28,7 @@ const translations = {
         fullscreenText: "🖵 Pantalla completa",
         randomModeBtn: "✨ Clásico",
         dailyModeBtn: "📅 Gritos Diarios",
-        toggleRoomBarBtn: "📡 Código de Sala / Stream",
+        toggleRoomBarBtn: "📡 Código de Sala / Transmisión",
         playBtn: "¡JUGAR!",
         team1Label: "Jugador / Equipo 1",
         team2Label: "Jugador / Equipo 2",
@@ -31,7 +37,13 @@ const translations = {
         footerAbout: "Acerca de",
         footerTeachers: "Para docentes",
         footerPrivacy: "Política de privacidad",
-        footerAdSettings: "Configuración de anuncios"
+        footerAdSettings: "Configuración de anuncios",
+        answersBtn: "💡 Respuestas",
+        yesterdayBtn: "⏮️ ¡Gritos Diarios de Ayer!",
+        roomPlaceholder: "CÓDIGO",
+        roomNewBtn: "💎 Nuevo",
+        roomShareBtn: "🔗 Compartir",
+        roomStatusIdle: "¡Ingresa el mismo código en todos los teléfonos para sincronizar!"
     }
 };
 
@@ -626,6 +638,94 @@ function toggleLanguage() {
     switchLanguage(activeLang);
 }
 
+function updateHeaderLogoLanguage(lang) {
+    const logoSvg = document.querySelector('header svg.logo-3d');
+    if (!logoSvg) return;
+    const isEs = (lang === 'es');
+
+    if (isEs) {
+        logoSvg.setAttribute('viewBox', '0 0 600 155');
+        const topLetters = ['¡', 'G', 'R', 'I', 'T', 'A'];
+        const botLetters = ['P', 'A', 'L', 'A', 'B', 'R', 'A', 'S', '!'];
+        let tilesHtml = '';
+        topLetters.forEach((ch, idx) => {
+            const x = 96 + idx * 69;
+            tilesHtml += `
+                <g transform="translate(${x}, 5)">
+                    <rect x="6" y="6" width="55" height="55" rx="10" fill="url(#yellowSide)" />
+                    <rect x="0" y="0" width="55" height="55" rx="10" fill="url(#yellowFront)" stroke="rgba(255,255,255,0.75)" stroke-width="2" />
+                    <text x="27.5" y="42" font-family="'Segoe UI Black', Arial-Black, sans-serif" font-weight="900" font-size="40" fill="#3b0764" text-anchor="middle">${ch}</text>
+                </g>`;
+        });
+        botLetters.forEach((ch, idx) => {
+            const x = 18 + idx * 63;
+            tilesHtml += `
+                <g transform="translate(${x}, 75)">
+                    <rect x="6" y="6" width="52" height="58" rx="12" fill="url(#yellowSide)" />
+                    <rect x="0" y="0" width="52" height="58" rx="12" fill="url(#yellowFront)" stroke="rgba(255,255,255,0.75)" stroke-width="2" />
+                    <text x="26" y="44" font-family="'Segoe UI Black', Arial-Black, sans-serif" font-weight="900" font-size="40" fill="#3b0764" text-anchor="middle">${ch}</text>
+                </g>`;
+        });
+        const gEl = logoSvg.querySelector('g[filter="url(#glow)"]');
+        if (gEl) gEl.innerHTML = tilesHtml;
+    } else {
+        logoSvg.setAttribute('viewBox', '0 0 550 155');
+        const topLetters = ['S', 'H', 'O', 'U', 'T'];
+        const botLetters = ['W', 'O', 'R', 'D', 'S', '!'];
+        let tilesHtml = '';
+        topLetters.forEach((ch, idx) => {
+            const x = 113.5 + idx * 67;
+            tilesHtml += `
+                <g transform="translate(${x}, 5)">
+                    <rect x="6" y="6" width="55" height="55" rx="10" fill="url(#yellowSide)" />
+                    <rect x="0" y="0" width="55" height="55" rx="10" fill="url(#yellowFront)" stroke="rgba(255,255,255,0.75)" stroke-width="2" />
+                    <text x="27.5" y="42" font-family="'Segoe UI Black', Arial-Black, sans-serif" font-weight="900" font-size="42" fill="#3b0764" text-anchor="middle">${ch}</text>
+                </g>`;
+        });
+        botLetters.forEach((ch, idx) => {
+            const x = 73.5 + idx * 69;
+            tilesHtml += `
+                <g transform="translate(${x}, 75)">
+                    <rect x="6" y="6" width="58" height="58" rx="12" fill="url(#yellowSide)" />
+                    <rect x="0" y="0" width="58" height="58" rx="12" fill="url(#yellowFront)" stroke="rgba(255,255,255,0.75)" stroke-width="2" />
+                    <text x="29" y="44" font-family="'Segoe UI Black', Arial-Black, sans-serif" font-weight="900" font-size="44" fill="#3b0764" text-anchor="middle">${ch}</text>
+                </g>`;
+        });
+        const gEl = logoSvg.querySelector('g[filter="url(#glow)"]');
+        if (gEl) gEl.innerHTML = tilesHtml;
+    }
+}
+
+function applyRoomBarLanguage(lang) {
+    const isEs = (lang === 'es');
+    const codeInput = document.getElementById('roomCodeInput');
+    const newBtn = document.getElementById('newRoomBtn');
+    const shareBtn = document.getElementById('shareRoomBtn');
+    const statusEl = document.getElementById('roomStatusText');
+
+    if (codeInput) {
+        codeInput.placeholder = isEs ? 'CÓDIGO' : 'CODE';
+    }
+    if (newBtn) {
+        newBtn.textContent = isEs ? '💎 Nuevo' : '💎 New';
+    }
+    if (shareBtn) {
+        shareBtn.textContent = isEs ? '🔗 Compartir' : '🔗 Share';
+    }
+    if (statusEl) {
+        const clean = window.activeRoomCode || '';
+        if (clean) {
+            statusEl.innerText = isEs
+                ? `🟢 Sincronizado con Sala: ${clean} (¡Todos presionen JUGAR al mismo tiempo!)`
+                : `🟢 Synced to Room: ${clean} (Everyone tap PLAY at the same time!)`;
+        } else {
+            statusEl.innerText = isEs
+                ? '¡Ingresa el mismo código en todos los teléfonos para sincronizar!'
+                : 'Enter the same code on all phones to sync!';
+        }
+    }
+}
+
 function switchLanguage(langCode) {
     if (!GAME_DATA[langCode]) return;
 
@@ -672,10 +772,11 @@ function switchLanguage(langCode) {
     }
     // ----------------------------------
 
+    updateHeaderLogoLanguage(activeLang);
     updateStaticUI();
     updateLanguage(activeLang);
+    applyRoomBarLanguage(activeLang);
     if (typeof applyFooterLanguage === 'function') applyFooterLanguage(activeLang);
-    if (typeof applyRoomBarLanguage === 'function') applyRoomBarLanguage(activeLang);
 }
 
 function updateLanguage(lang) {
@@ -697,6 +798,8 @@ function updateLanguage(lang) {
     setText('dailyModeBtn', t.dailyModeBtn);
     setText('toggleRoomBarBtn', t.toggleRoomBarBtn);
     setText('playBtn', t.playBtn);
+    setText('answersBtn', t.answersBtn);
+    setText('yesterdayBlurtsBtn', t.yesterdayBtn);
     setText('team1Label', t.team1Label);
     setText('team2Label', t.team2Label);
     setText('resetBtn', t.resetBtn);
@@ -768,7 +871,7 @@ function updateStaticUI() {
 
     if (footerCopy) footerCopy.innerHTML = isEs ? '&copy; 2026 ¡GritaPalabras! Todos los derechos reservados.' : '&copy; 2026 ShoutWords! All rights reserved.';
     if (footerAbout) footerAbout.textContent = isEs ? 'Acerca de' : 'About';
-    if (footerTeachers) footerTeachers.textContent = isEs ? 'Para maestros' : 'For Teachers';
+    if (footerTeachers) footerTeachers.textContent = isEs ? 'Para docentes' : 'For Teachers';
     if (footerPrivacy) footerPrivacy.textContent = isEs ? 'Política de privacidad' : 'Privacy Policy';
     if (footerAds) footerAds.textContent = isEs ? 'Configuración de anuncios' : 'Ad Settings';
 
@@ -1048,7 +1151,10 @@ window.addEventListener('DOMContentLoaded', () => {
         if (inputEl) inputEl.value = applied;
         const statusEl = document.getElementById('roomStatusText');
         if (statusEl && applied) {
-            statusEl.innerText = `🟢 Synced to Room: ${applied}`;
+            const isEs = (window.currentLang === 'es');
+            statusEl.innerText = isEs
+                ? `🟢 Sincronizado con Sala: ${applied}`
+                : `🟢 Synced to Room: ${applied}`;
         }
     }
 });
@@ -1332,6 +1438,7 @@ function openAnswersModal(answers, letter, topic, lang) {
     const titleEl = document.getElementById('answersModalTitle');
     const promptEl = document.getElementById('answersModalPrompt');
     const listEl = document.getElementById('answersModalList');
+    const doneBtn = document.getElementById('doneAnswersModalBtn');
     if (!modal || !listEl) return;
 
     const isEs = lang === 'es';
@@ -1340,6 +1447,9 @@ function openAnswersModal(answers, letter, topic, lang) {
     }
     if (promptEl) {
         promptEl.textContent = topic || '';
+    }
+    if (doneBtn) {
+        doneBtn.textContent = isEs ? 'Listo' : 'Done';
     }
 
     listEl.innerHTML = '';
@@ -1456,11 +1566,11 @@ function speakPrompt(primaryTopic, secondaryTopic, letter) {
             utterance.onend = () => triggerStartOnce();
             utterance.onerror = () => triggerStartOnce();
 
-           const coldStartBuffer = window.speechWarmedUp ? 0 : 2200;
-window.speechWarmedUp = true;
-const msPerChar = isDesktopBrowser ? 65 : 90;
-const minTimeout = (isDesktopBrowser ? 3200 : 4200) + coldStartBuffer;
-const bufferMs = isDesktopBrowser ? 1400 : 1800;
+            const coldStartBuffer = window.speechWarmedUp ? 0 : 2200;
+            window.speechWarmedUp = true;
+            const msPerChar = isDesktopBrowser ? 65 : 90;
+            const minTimeout = (isDesktopBrowser ? 3200 : 4200) + coldStartBuffer;
+            const bufferMs = isDesktopBrowser ? 1400 : 1800;
             const dynamicTimeout = Math.max(minTimeout, fullAnnouncement.length * msPerChar + bufferMs);
 
             const failsafeTimer = setTimeout(() => {
@@ -1810,12 +1920,13 @@ function setGameMode(mode) {
                 return;
             }
         }
+        const letterEl = document.getElementById('letterDisplay') || document.getElementById('letter');
+        if (letterEl) letterEl.innerText = '-';
         const dailyBtn = document.getElementById('dailyModeBtn');
         const randomBtn = document.getElementById('randomModeBtn');
         if (dailyBtn) dailyBtn.classList.add('active');
         if (randomBtn) randomBtn.classList.remove('active');
         syncYesterdayBlurtsButton();
-        if (typeof playRound === 'function') playRound();
     } else {
         isDailyMode = false;
         window.isDailyMode = false;
@@ -1864,7 +1975,7 @@ function syncYesterdayBlurtsButton() {
     }
 
     btn.style.display = '';
-    btn.textContent = isEs ? '⏮️ ¡Gritos de ayer!' : "⏮️ Yesterday's Daily Shouts!";
+    btn.textContent = isEs ? '⏮️ ¡Gritos Diarios de Ayer!' : "⏮️ Yesterday's Daily Shouts!";
 
     btn.onclick = () => {
         if (Array.isArray(prevData.scoredRounds)) {
@@ -1943,15 +2054,24 @@ function handleDailyCompletion() {
     isRoundActive = false;
     stopEverything();
 
+    const activeLang = window.currentLang || 'en';
+    const isEs = (activeLang === 'es');
+
     const promptEl = document.getElementById('promptDisplay') || document.getElementById('topic-display') || document.getElementById('topic');
     const letterEl = document.getElementById('letterDisplay') || document.getElementById('letter-display') || document.getElementById('letter');
 
     if (promptEl) {
-        promptEl.innerHTML = `
-            <div style="font-size: 1.8rem; font-weight: bold; color: #ffd700; margin-bottom: 12px; text-align: center;">Daily Challenge Complete! 🎉</div>
-            <div style="font-size: 1.1rem; color: #cbd5e1; margin-bottom: 16px; text-align: center;">Finished adding your points? Click below to save your score!</div>
-            <button id="saveDailyScoreBtn" style="background-color: #10b981; color: white; border: none; padding: 12px 24px; font-size: 1.1rem; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">Save Daily Score & View Results</button>
-        `;
+        promptEl.innerHTML = isEs
+            ? `
+                <div style="font-size: 1.8rem; font-weight: bold; color: #ffd700; margin-bottom: 12px; text-align: center;">¡Desafío Diario Completado! 🎉</div>
+                <div style="font-size: 1.1rem; color: #cbd5e1; margin-bottom: 16px; text-align: center;">¿Terminaste de sumar tus puntos? ¡Haz clic abajo para guardar tu puntuación!</div>
+                <button id="saveDailyScoreBtn" style="background-color: #10b981; color: white; border: none; padding: 12px 24px; font-size: 1.1rem; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">Guardar puntuación diaria y ver resultados</button>
+            `
+            : `
+                <div style="font-size: 1.8rem; font-weight: bold; color: #ffd700; margin-bottom: 12px; text-align: center;">Daily Challenge Complete! 🎉</div>
+                <div style="font-size: 1.1rem; color: #cbd5e1; margin-bottom: 16px; text-align: center;">Finished adding your points? Click below to save your score!</div>
+                <button id="saveDailyScoreBtn" style="background-color: #10b981; color: white; border: none; padding: 12px 24px; font-size: 1.1rem; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">Save Daily Score & View Results</button>
+            `;
     }
 
     if (letterEl) {
@@ -2132,6 +2252,14 @@ function showDailyResults(totalScore, streak, resultsArray) {
 
     const modalCard = modal.querySelector('.modal-card');
     const shareResultsBtn = document.getElementById('share-results-btn');
+    const challengeBtn = document.getElementById('challenge-friend-btn');
+
+    if (shareResultsBtn) {
+        shareResultsBtn.textContent = isEs ? '📋 Compartir resultados' : '📋 Share Results';
+    }
+    if (challengeBtn) {
+        challengeBtn.textContent = isEs ? '⚔️ Retar a un amigo' : '⚔️ Challenge a Friend';
+    }
 
     let breakdownContainer = document.getElementById('daily-breakdown-container');
     if (!breakdownContainer && modalCard && shareResultsBtn) {
@@ -2198,9 +2326,8 @@ function showDailyResults(totalScore, streak, resultsArray) {
             <button type="button" id="share-your-blurts-btn" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: #2563eb; color: #fff; font-weight: bold; font-size: 0.95rem;"></button>
             <div id="global-blurt-countdown" style="margin-top: 8px; font-size: 0.85rem; color: #cbd5e1;"></div>
         `;
-        const challengeBtnRef = document.getElementById('challenge-friend-btn');
-        if (challengeBtnRef && challengeBtnRef.parentElement === modalCard) {
-            challengeBtnRef.insertAdjacentElement('afterend', shareBlurtsWrap);
+        if (challengeBtn && challengeBtn.parentElement === modalCard) {
+            challengeBtn.insertAdjacentElement('afterend', shareBlurtsWrap);
         } else {
             modalCard.appendChild(shareBlurtsWrap);
         }
@@ -2253,6 +2380,7 @@ function showDailyResults(totalScore, streak, resultsArray) {
 
     const modalTitle = card ? card.querySelector('h1, h2, h3, .modal-title') : null;
     if (modalTitle) {
+        modalTitle.textContent = isEs ? '¡Grito Diario Completado! 🎉' : 'Daily Shout Complete! 🎉';
         modalTitle.style.fontSize = '1.85rem';
         modalTitle.style.marginBottom = '14px';
     }
@@ -2296,15 +2424,17 @@ function showDailyResults(totalScore, streak, resultsArray) {
     });
 
     if (card) {
-        card.querySelectorAll('p, div, span').forEach(el => {
-            const txt = (el.textContent || '').trim();
-            if (
-                txt === 'Come back tomorrow for the next Daily Shout!' ||
-                txt === '¡Vuelve mañana para el próximo Grito Diario!'
-            ) {
-                el.style.fontSize = '1.15rem';
-                el.style.lineHeight = '1.4';
-            }
+        const nextMsgEl = card.querySelector('.next-blurt-msg');
+        if (nextMsgEl) {
+            nextMsgEl.textContent = isEs
+                ? '¡Vuelve mañana para el próximo Grito Diario!'
+                : 'Come back tomorrow for the next Daily Shout!';
+            nextMsgEl.style.fontSize = '1.15rem';
+            nextMsgEl.style.lineHeight = '1.4';
+        }
+        card.querySelectorAll('.stat-label').forEach((lbl, idx) => {
+            if (idx === 0) lbl.textContent = isEs ? 'Puntuación' : 'Score';
+            if (idx === 2) lbl.textContent = isEs ? 'Racha' : 'Streak';
         });
     }
 
@@ -2398,7 +2528,6 @@ function showDailyResults(totalScore, streak, resultsArray) {
         };
     }
 
-    const challengeBtn = document.getElementById('challenge-friend-btn');
     if (challengeBtn) {
         challengeBtn.onclick = async () => {
             if (navigator.share) {
@@ -2474,13 +2603,15 @@ function adjustScore(team, delta) {
                     window.dailyRoundScored[roundIdx] = true;
                 }
 
+                const isEs = (window.currentLang === 'es');
                 const promptArea = document.getElementById('promptDisplay') || document.getElementById('topic-display') || document.getElementById('topic');
                 if (promptArea && !document.getElementById('live-round-answer-input')) {
                     const inputWrapper = document.createElement('div');
                     inputWrapper.id = 'live-round-answer-input-wrapper';
                     inputWrapper.style.cssText = "margin-top: 14px; text-align: center;";
+                    const ph = isEs ? "Escribe lo que gritaste (Opcional)" : "Tell us what you Shouted! (Optional)";
                     inputWrapper.innerHTML = `
-                        <input type="text" id="live-round-answer-input" placeholder="Tell us what you Shouted! (Optional)" style="width: 80%; max-width: 280px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 8px 12px; border-radius: 6px; font-size: 1rem; text-align: center;" />
+                        <input type="text" id="live-round-answer-input" placeholder="${ph}" style="width: 80%; max-width: 280px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 8px 12px; border-radius: 6px; font-size: 1rem; text-align: center;" />
                     `;
                     promptArea.appendChild(inputWrapper);
 
