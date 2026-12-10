@@ -1379,11 +1379,12 @@ function unlockIOSAudio() {
         });
     }
 
-    // Also wake up iOS SpeechSynthesis on the direct tap gesture
-    if ('speechSynthesis' in window) {
+    // Wake up SpeechSynthesis cleanly only on iOS Safari where gesture unlock is required
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isIOS && 'speechSynthesis' in window) {
         try {
             window.speechSynthesis.cancel();
-            const silentUtterance = new SpeechSynthesisUtterance('');
+            const silentUtterance = new SpeechSynthesisUtterance(' ');
             silentUtterance.volume = 0;
             window.speechSynthesis.speak(silentUtterance);
         } catch (e) {}
@@ -1549,30 +1550,46 @@ function speakPrompt(primaryTopic, secondaryTopic, letter) {
             }
 
             let gameStarted = false;
+            let failsafeTimer = null;
             const triggerStartOnce = () => {
                 if (!gameStarted) {
                     gameStarted = true;
-                    clearTimeout(failsafeTimer);
+                    if (failsafeTimer) clearTimeout(failsafeTimer);
                     triggerGameStart();
                 }
             };
 
-            utterance.onend = () => triggerStartOnce();
+            const isFirstSpeech = !window.speechWarmedUp;
+            window.speechWarmedUp = true;
+            const msPerChar = isDesktopBrowser ? 75 : 100;
+            const speechDurationMs = Math.max(isDesktopBrowser ? 3800 : 4600, fullAnnouncement.length * msPerChar + 2200);
+            const coldStartGraceMs = isFirstSpeech ? 2800 : 800;
+
+            // Start the full speech-duration failsafe once audio actually begins speaking
+            utterance.onstart = () => {
+                if (gameStarted) return;
+                if (failsafeTimer) clearTimeout(failsafeTimer);
+                failsafeTimer = setTimeout(() => {
+                    if (!gameStarted) {
+                        window.speechSynthesis.cancel();
+                        triggerStartOnce();
+                    }
+                }, speechDurationMs);
+            };
+
+            utterance.onend = () => {
+                // Brief 180ms tail buffer so the final syllable ("...out!") never clips at hardware output
+                setTimeout(triggerStartOnce, 180);
+            };
             utterance.onerror = () => triggerStartOnce();
 
-            const coldStartBuffer = window.speechWarmedUp ? 0 : 2200;
-            window.speechWarmedUp = true;
-            const msPerChar = isDesktopBrowser ? 65 : 90;
-            const minTimeout = (isDesktopBrowser ? 3200 : 4200) + coldStartBuffer;
-            const bufferMs = isDesktopBrowser ? 1400 : 1800;
-            const dynamicTimeout = Math.max(minTimeout, fullAnnouncement.length * msPerChar + bufferMs);
-
-            const failsafeTimer = setTimeout(() => {
+            // Initial watchdog in case speechSynthesis never fires onstart
+            failsafeTimer = setTimeout(() => {
                 if (!gameStarted) {
                     window.speechSynthesis.cancel();
                     triggerStartOnce();
                 }
-            }, dynamicTimeout);
+            }, coldStartGraceMs + speechDurationMs);
 
             try {
                 window.speechSynthesis.speak(utterance);
@@ -2625,26 +2642,44 @@ async function showDailyResults(totalScore, streak, resultsArray) {
         }
     };
 
+    const triggerShareOrEmail = async (title, text, btnEl, copiedLabel) => {
+        const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+        if (isMobileDevice && navigator.share) {
+            try {
+                await navigator.share({ title, text });
+                return;
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+            }
+        }
+
+        if (navigator.clipboard) {
+            try {
+                await navigator.clipboard.writeText(text);
+                if (btnEl && copiedLabel) {
+                    const originalText = btnEl.textContent;
+                    btnEl.textContent = copiedLabel;
+                    setTimeout(() => { btnEl.textContent = originalText; }, 2500);
+                }
+            } catch (e) {}
+        }
+
+        const mailtoUrl = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(text)}`;
+        window.location.href = mailtoUrl;
+    };
+
     const shareBtn = document.getElementById('share-results-btn');
     if (shareBtn) {
         shareBtn.onclick = async () => {
             const latestAnswers = buildLockedAnswersArray();
             const { richShareText } = getSharePayloads(latestAnswers.some(Boolean) ? latestAnswers : lockedAnswers);
-            if (navigator.share) {
-                try {
-                    await navigator.share({
-                        title: isEs ? '¡GritaPalabras! Diario' : 'ShoutWords! Daily',
-                        text: richShareText
-                    });
-                } catch (err) {
-                    console.log("Share dismissed or failed:", err);
-                }
-            } else if (navigator.clipboard) {
-                await navigator.clipboard.writeText(richShareText);
-                const originalText = shareBtn.textContent;
-                shareBtn.textContent = isEs ? "📋 ¡Copiado al portapapeles!" : "📋 Copied to Clipboard!";
-                setTimeout(() => { shareBtn.textContent = originalText; }, 2500);
-            }
+            await triggerShareOrEmail(
+                isEs ? '¡GritaPalabras! Diario' : 'ShoutWords! Daily',
+                richShareText,
+                shareBtn,
+                isEs ? "📋 ¡Copiado y abriendo correo!" : "📋 Copied & Opening Email!"
+            );
         };
     }
 
@@ -2672,22 +2707,12 @@ async function showDailyResults(totalScore, streak, resultsArray) {
                 ? `🗣️ Mis Gritos (${formattedShareDate}) — ${totalAnswers} respuestas (${roundsScored}/10 rondas)\n${emojiRow}${rarestFooter}\n${lines.join('\n')}\nJuega gratis en: www.ShoutWords.tech`
                 : `🗣️ My Shouts (${formattedShareDate}) — ${totalAnswers} answers (${roundsScored}/10 rounds)\n${emojiRow}${rarestFooter}\n${lines.join('\n')}\nPlay for free at: www.ShoutWords.tech`;
 
-            if (navigator.share) {
-                try {
-                    await navigator.share({
-                        title: isEs ? 'Mis Gritos - ¡GritaPalabras!' : 'My Shouts - ShoutWords!',
-                        text: blurtsSharePayload,
-                        url: 'https://shoutwords.tech'
-                    });
-                } catch (err) {
-                    console.log("Shouts share dismissed or failed:", err);
-                }
-            } else if (navigator.clipboard) {
-                await navigator.clipboard.writeText(blurtsSharePayload);
-                const prevLabel = shareBlurtsBtn.textContent;
-                shareBlurtsBtn.textContent = isEs ? "📋 ¡Gritos copiados!" : "📋 Shouts Copied!";
-                setTimeout(() => { shareBlurtsBtn.textContent = prevLabel; }, 2500);
-            }
+            await triggerShareOrEmail(
+                isEs ? 'Mis Gritos - ¡GritaPalabras!' : 'My Shouts - ShoutWords!',
+                blurtsSharePayload,
+                shareBlurtsBtn,
+                isEs ? "📋 ¡Gritos copiados!" : "📋 Shouts Copied!"
+            );
         };
     }
 
@@ -2695,21 +2720,12 @@ async function showDailyResults(totalScore, streak, resultsArray) {
         challengeBtn.onclick = async () => {
             const latestAnswers = buildLockedAnswersArray();
             const { challengeText } = getSharePayloads(latestAnswers.some(Boolean) ? latestAnswers : lockedAnswers);
-            if (navigator.share) {
-                try {
-                    await navigator.share({
-                        title: isEs ? 'Reto - ¡GritaPalabras!' : 'Challenge - ShoutWords!',
-                        text: challengeText
-                    });
-                } catch (err) {
-                    console.log("Challenge dismissed or failed:", err);
-                }
-            } else if (navigator.clipboard) {
-                await navigator.clipboard.writeText(challengeText);
-                const originalText = challengeBtn.textContent;
-                challengeBtn.textContent = isEs ? "⚔️ ¡Reto copiado!" : "⚔️ Challenge Copied!";
-                setTimeout(() => { challengeBtn.textContent = originalText; }, 2500);
-            }
+            await triggerShareOrEmail(
+                isEs ? 'Reto - ¡GritaPalabras!' : 'Challenge - ShoutWords!',
+                challengeText,
+                challengeBtn,
+                isEs ? "⚔️ ¡Reto copiado!" : "⚔️ Challenge Copied!"
+            );
         };
     }
 }
