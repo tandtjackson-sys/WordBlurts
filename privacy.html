@@ -23,6 +23,27 @@
       border-radius: 14px;
       box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .lang-btn {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn:hover {
+      background-color: #dbeafe;
+    }
     h1 {
       color: #0f172a;
       font-size: 1.9rem;
@@ -68,40 +89,111 @@
 </head>
 <body>
   <div class="container">
-    <h1>Privacy Policy for ShoutWords!</h1>
-    <p class="updated">Last Updated: December 9, 2026</p>
+    <div class="top-bar">
+      <a href="./index.html" id="topBackLink">&larr; Back to ShoutWords!</a>
+      <button type="button" id="langToggleBtn" class="lang-btn" onclick="togglePageLang()">🇪🇸 Español</button>
+    </div>
 
-    <p>Welcome to <strong>ShoutWords!</strong> (<a href="https://shoutwords.tech">https://shoutwords.tech</a>). Your privacy is important to us. This Privacy Policy explains what information is collected when you visit or play ShoutWords! and how that information is used.</p>
+    <div id="content-en">
+      <h1>Privacy Policy for ShoutWords!</h1>
+      <p class="updated">Last Updated: December 9, 2026</p>
 
-    <h2>1. Information Stored on Your Device</h2>
-    <p>ShoutWords! does not require you to create an account or submit personal details to play. To support gameplay features—such as saving your game settings, language preference, high scores, and Daily Shout progress—ShoutWords! stores data locally in your browser using <code>localStorage</code> and service worker caching. This data stays on your device and can be cleared anytime through your browser settings.</p>
+      <p>Welcome to <strong>ShoutWords!</strong> (<a href="https://shoutwords.tech">https://shoutwords.tech</a>). Your privacy is important to us. This Privacy Policy explains what information is collected when you visit or play ShoutWords! and how that information is used.</p>
 
-    <h2>2. Log Files and Analytics</h2>
-    <p>Like most websites, our hosting provider and analytics tools may automatically record standard technical information when you visit, including your IP address, browser type, device type, referring pages, and timestamps. This information is used solely to maintain site security, diagnose technical issues, and understand general traffic trends.</p>
+      <h2>1. Information Stored on Your Device</h2>
+      <p>ShoutWords! does not require you to create an account or submit personal details to play. To support gameplay features—such as saving your game settings, language preference, high scores, and Daily Shout progress—ShoutWords! stores data locally in your browser using <code>localStorage</code> and service worker caching. This data stays on your device and can be cleared anytime through your browser settings.</p>
 
-    <h2>3. Advertising and Cookies</h2>
-    <p>ShoutWords! may display third-party advertisements to keep the game free to play. Third-party ad networks (such as Google AdSense and its partners) may use cookies, web beacons, or similar technologies to serve ads based on your visits to this and other websites.</p>
-    <ul>
-      <li>You can opt out of personalized advertising by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings</a> or <a href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer">www.aboutads.info</a>.</li>
-      <li>You can also disable or delete cookies through your browser's privacy settings at any time.</li>
-    </ul>
+      <h2>2. Log Files and Analytics</h2>
+      <p>Like most websites, our hosting provider and analytics tools may automatically record standard technical information when you visit, including your IP address, browser type, device type, referring pages, and timestamps. This information is used solely to maintain site security, diagnose technical issues, and understand general traffic trends.</p>
 
-    <h2>4. Party &amp; Stream Room Codes</h2>
-    <p>When you create or join a Party/Stream Room Code in ShoutWords!, temporary session state (such as room codes, team names, or round prompts) is used to synchronize gameplay across connected devices. Avoid entering sensitive personal information into custom player or team names.</p>
+      <h2>3. Advertising and Cookies</h2>
+      <p>ShoutWords! may display third-party advertisements to keep the game free to play. Third-party ad networks (such as Google AdSense and its partners) may use cookies, web beacons, or similar technologies to serve ads based on your visits to this and other websites.</p>
+      <ul>
+        <li>You can opt out of personalized advertising by visiting <a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer">Google My Ad Center</a> or <a href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer">www.aboutads.info</a>.</li>
+        <li>You can also disable or delete cookies through your browser's privacy settings at any time.</li>
+      </ul>
 
-    <h2>5. Children's Privacy</h2>
-    <p>ShoutWords! is designed as a family- and classroom-friendly word game. We do not knowingly collect personally identifiable information from children under 13. If you believe a child has provided personal information through our contact channels, please reach out so we can promptly remove it.</p>
+      <h2>4. Party &amp; Stream Room Codes</h2>
+      <p>When you create or join a Party/Stream Room Code in ShoutWords!, temporary session state (such as room codes, team names, or round prompts) is used to synchronize gameplay across connected devices. Avoid entering sensitive personal information into custom player or team names.</p>
 
-    <h2>6. Third-Party Links</h2>
-    <p>Our website may contain links to external websites or social platforms. We are not responsible for the privacy practices or content of third-party sites.</p>
+      <h2>5. Children's Privacy</h2>
+      <p>ShoutWords! is designed as a family- and classroom-friendly word game. We do not knowingly collect personally identifiable information from children under 13. If you believe a child has provided personal information through our contact channels, please reach out so we can promptly remove it.</p>
 
-    <h2>7. Changes to This Policy</h2>
-    <p>We may update this Privacy Policy from time to time as ShoutWords! evolves. Any updates will be posted on this page with a revised "Last Updated" date.</p>
+      <h2>6. Third-Party Links</h2>
+      <p>Our website may contain links to external websites or social platforms. We are not responsible for the privacy practices or content of third-party sites.</p>
 
-    <h2>8. Contact Us</h2>
-    <p>If you have any questions about this Privacy Policy or ShoutWords!, please contact us at <a href="mailto:shoutwordsmail@gmail.com">shoutwordsmail@gmail.com</a>.</p>
+      <h2>7. Changes to This Policy</h2>
+      <p>We may update this Privacy Policy from time to time as ShoutWords! evolves. Any updates will be posted on this page with a revised "Last Updated" date.</p>
 
-    <a href="./index.html" class="back-link">&larr; Back to ShoutWords!</a>
+      <h2>8. Contact Us</h2>
+      <p>If you have any questions about this Privacy Policy or ShoutWords!, please contact us at <a href="mailto:shoutwordsmail@gmail.com">shoutwordsmail@gmail.com</a>.</p>
+
+      <a href="./index.html" class="back-link">&larr; Back to ShoutWords!</a>
+    </div>
+
+    <div id="content-es" style="display: none;">
+      <h1>Política de Privacidad de ¡GritaPalabras! (ShoutWords!)</h1>
+      <p class="updated">Última actualización: 9 de diciembre de 2026</p>
+
+      <p>Bienvenido a <strong>¡GritaPalabras! (ShoutWords!)</strong> (<a href="https://shoutwords.tech">https://shoutwords.tech</a>). Tu privacidad es importante para nosotros. Esta Política de Privacidad explica qué información se recopila cuando visitas o juegas ¡GritaPalabras! y cómo se utiliza dicha información.</p>
+
+      <h2>1. Información almacenada en tu dispositivo</h2>
+      <p>¡GritaPalabras! no requiere que crees una cuenta ni envíes datos personales para jugar. Para respaldar las funciones del juego—como guardar tu configuración, preferencia de idioma, puntuaciones y progreso de Gritos Diarios—¡GritaPalabras! almacena datos localmente en tu navegador mediante <code>localStorage</code> y caché del service worker. Estos datos permanecen en tu dispositivo y pueden borrarse en cualquier momento desde la configuración de tu navegador.</p>
+
+      <h2>2. Archivos de registro y analíticas</h2>
+      <p>Como la mayoría de los sitios web, nuestro proveedor de alojamiento y herramientas de analítica pueden registrar automáticamente información técnica estándar cuando nos visitas, incluida tu dirección IP, tipo de navegador, tipo de dispositivo, páginas de referencia y marcas de tiempo. Esta información se utiliza únicamente para mantener la seguridad del sitio, diagnosticar problemas técnicos y comprender las tendencias generales de tráfico.</p>
+
+      <h2>3. Publicidad y cookies</h2>
+      <p>¡GritaPalabras! puede mostrar anuncios de terceros para mantener el juego gratuito. Las redes publicitarias de terceros (como Google AdSense y sus socios) pueden utilizar cookies, balizas web o tecnologías similares para mostrar anuncios basados en tus visitas a este y otros sitios web.</p>
+      <ul>
+        <li>Puedes desactivar la publicidad personalizada visitando <a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer">Mi centro de anuncios de Google</a> o <a href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer">www.aboutads.info</a>.</li>
+        <li>También puedes desactivar o eliminar las cookies en cualquier momento desde la configuración de privacidad de tu navegador.</li>
+      </ul>
+
+      <h2>4. Códigos de Sala / Transmisión</h2>
+      <p>Cuando creas o te unes a un Código de Sala / Transmisión en ¡GritaPalabras!, se utiliza un estado de sesión temporal (como códigos de sala, nombres de equipos o temas de ronda) para sincronizar la partida entre los dispositivos conectados. Evita ingresar información personal confidencial en los nombres personalizados de jugadores o equipos.</p>
+
+      <h2>5. Privacidad de los menores</h2>
+      <p>¡GritaPalabras! está diseñado como un juego de palabras apto para familias y salones de clases. No recopilamos intencionalmente información de identificación personal de menores de 13 años. Si crees que un menor ha proporcionado información personal a través de nuestros canales de contacto, comunícate con nosotros para eliminarla de inmediato.</p>
+
+      <h2>6. Enlaces a terceros</h2>
+      <p>Nuestro sitio web puede contener enlaces a sitios externos o plataformas sociales. No somos responsables de las prácticas de privacidad ni del contenido de sitios de terceros.</p>
+
+      <h2>7. Cambios en esta política</h2>
+      <p>Podemos actualizar esta Política de Privacidad periódicamente a medida que ¡GritaPalabras! evolucione. Cualquier actualización se publicará en esta página con una fecha revisada de "Última actualización".</p>
+
+      <h2>8. Contáctanos</h2>
+      <p>Si tienes alguna pregunta sobre esta Política de Privacidad o sobre ¡GritaPalabras!, escríbenos a <a href="mailto:shoutwordsmail@gmail.com">shoutwordsmail@gmail.com</a>.</p>
+
+      <a href="./index.html" class="back-link">&larr; Volver a ¡GritaPalabras!</a>
+    </div>
   </div>
+
+  <script>
+    function applyPageLang(lang) {
+      const isEs = (lang === 'es');
+      document.documentElement.lang = isEs ? 'es' : 'en';
+      document.title = isEs
+        ? 'Política de Privacidad - ¡GritaPalabras! (ShoutWords!)'
+        : 'Privacy Policy - ShoutWords!';
+      document.getElementById('content-en').style.display = isEs ? 'none' : 'block';
+      document.getElementById('content-es').style.display = isEs ? 'block' : 'none';
+      document.getElementById('langToggleBtn').textContent = isEs ? '🇺🇸 English' : '🇪🇸 Español';
+      document.getElementById('topBackLink').innerHTML = isEs ? '&larr; Volver a ¡GritaPalabras!' : '&larr; Back to ShoutWords!';
+      try {
+        localStorage.setItem('wordblurts_lang', isEs ? 'es' : 'en');
+      } catch (e) {}
+    }
+
+    function togglePageLang() {
+      const current = (localStorage.getItem('wordblurts_lang') === 'es') ? 'es' : 'en';
+      applyPageLang(current === 'es' ? 'en' : 'es');
+    }
+
+    (function initPageLang() {
+      const saved = (localStorage.getItem('wordblurts_lang') === 'es') ? 'es' : 'en';
+      applyPageLang(saved);
+    })();
+  </script>
 </body>
 </html>

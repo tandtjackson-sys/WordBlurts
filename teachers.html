@@ -23,6 +23,27 @@
       border-radius: 14px;
       box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .lang-btn {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn:hover {
+      background-color: #dbeafe;
+    }
     h1 {
       color: #0f172a;
       font-size: 2rem;
@@ -90,45 +111,121 @@
 </head>
 <body>
   <div class="container">
-    <h1>ShoutWords! in the Classroom</h1>
-    <p class="subtitle">Zero-prep, screen-shareable vocabulary and category warm-ups for K–12, ESL, and Spanish classrooms.</p>
-
-    <p><strong>ShoutWords!</strong> is a fast-paced category and word-association game designed to get students thinking quickly, collaborating in teams, and building vocabulary—with no student logins, accounts, or downloads required.</p>
-
-    <div class="card-grid">
-      <div class="card">
-        <h3>5-Minute Bell Ringers</h3>
-        <p>Project a round on your smartboard as students arrive to spark immediate focus and rapid recall.</p>
-      </div>
-      <div class="card">
-        <h3>Bilingual &amp; ESL Ready</h3>
-        <p>Toggle seamlessly between English and Spanish (<em>¡GritaPalabras!</em>) for world language and dual-language classes.</p>
-      </div>
-      <div class="card">
-        <h3>Team &amp; Party Rooms</h3>
-        <p>Split the room into two teams in Classic Mode or connect devices using a live Party/Stream Room Code.</p>
-      </div>
+    <div class="top-bar">
+      <a href="./index.html" id="topBackLink">&larr; Back to ShoutWords!</a>
+      <button type="button" id="langToggleBtn" class="lang-btn" onclick="togglePageLang()">🇪🇸 Español</button>
     </div>
 
-    <h2>How to Run a Classroom Round</h2>
-    <ol>
-      <li>Open <a href="https://shoutwords.tech">https://shoutwords.tech</a> on your classroom computer or projector.</li>
-      <li>Choose <strong>Classic Mode</strong> for two-team classroom play, or launch the <strong>Daily Shout</strong> for a quick whole-class challenge.</li>
-      <li>Display the category prompt and start the timer—students shout out or write down matching words before time runs out.</li>
-      <li>Review answers together and award points for valid, creative vocabulary matches.</li>
-    </ol>
+    <div id="content-en">
+      <h1>ShoutWords! in the Classroom</h1>
+      <p class="subtitle">Zero-prep, screen-shareable vocabulary and category warm-ups for K–12, ESL, and Spanish classrooms.</p>
 
-    <h2>Classroom-Safe by Design</h2>
-    <ul>
-      <li><strong>No Student Accounts:</strong> Students never enter names, emails, or personal data to participate.</li>
-      <li><strong>Curated Categories:</strong> Prompts cover everyday topics, geography, science, literature, pop culture, and general knowledge appropriate for school settings.</li>
-      <li><strong>Works on Chromebooks &amp; Tablets:</strong> Runs directly in Chrome, Edge, Safari, and Firefox with zero installation.</li>
-    </ul>
+      <p><strong>ShoutWords!</strong> is a fast-paced category and word-association game designed to get students thinking quickly, collaborating in teams, and building vocabulary—with no student logins, accounts, or downloads required.</p>
 
-    <h2>Questions or Category Suggestions?</h2>
-    <p>Have an idea for a classroom category pack or feedback from your students? Reach out anytime at <a href="mailto:shoutwordsmail@gmail.com">shoutwordsmail@gmail.com</a>.</p>
+      <div class="card-grid">
+        <div class="card">
+          <h3>5-Minute Bell Ringers</h3>
+          <p>Project a round on your smartboard as students arrive to spark immediate focus and rapid recall.</p>
+        </div>
+        <div class="card">
+          <h3>Bilingual &amp; ESL Ready</h3>
+          <p>Toggle seamlessly between English and Spanish (<em>¡GritaPalabras!</em>) for world language and dual-language classes.</p>
+        </div>
+        <div class="card">
+          <h3>Team &amp; Party Rooms</h3>
+          <p>Split the room into two teams in Classic Mode or connect devices using a live Party/Stream Room Code.</p>
+        </div>
+      </div>
 
-    <a href="./index.html" class="cta-btn">&larr; Play ShoutWords!</a>
+      <h2>How to Run a Classroom Round</h2>
+      <ol>
+        <li>Open <a href="https://shoutwords.tech">https://shoutwords.tech</a> on your classroom computer or projector.</li>
+        <li>Choose <strong>Classic Mode</strong> for two-team classroom play, or launch the <strong>Daily Shout</strong> for a quick whole-class challenge.</li>
+        <li>Display the category prompt and start the timer—students shout out or write down matching words before time runs out.</li>
+        <li>Review answers together and award points for valid, creative vocabulary matches.</li>
+      </ol>
+
+      <h2>Classroom-Safe by Design</h2>
+      <ul>
+        <li><strong>No Student Accounts:</strong> Students never enter names, emails, or personal data to participate.</li>
+        <li><strong>Curated Categories:</strong> Prompts cover everyday topics, geography, science, literature, pop culture, and general knowledge appropriate for school settings.</li>
+        <li><strong>Works on Chromebooks &amp; Tablets:</strong> Runs directly in Chrome, Edge, Safari, and Firefox with zero installation.</li>
+      </ul>
+
+      <h2>Questions or Category Suggestions?</h2>
+      <p>Have an idea for a classroom category pack or feedback from your students? Reach out anytime at <a href="mailto:shoutwordsmail@gmail.com">shoutwordsmail@gmail.com</a>.</p>
+
+      <a href="./index.html" class="cta-btn">&larr; Play ShoutWords!</a>
+    </div>
+
+    <div id="content-es" style="display: none;">
+      <h1>¡GritaPalabras! (ShoutWords!) en el Salón de Clases</h1>
+      <p class="subtitle">Actividades de vocabulario y categorías listas para proyectar, sin preparación previa, para primaria, secundaria, ESL y clases de español.</p>
+
+      <p><strong>¡GritaPalabras!</strong> es un juego dinámico de categorías y asociación de palabras diseñado para que los estudiantes piensen con rapidez, colaboren en equipo y amplíen su vocabulario, sin necesidad de cuentas, registros ni descargas.</p>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3>Actividades de Inicio de 5 Minutos</h3>
+          <p>Proyecta una ronda en la pizarra digital al comenzar la clase para activar la concentración y la agilidad mental de inmediato.</p>
+        </div>
+        <div class="card">
+          <h3>Listo para Clases Bilingües y ESL</h3>
+          <p>Alterna fácilmente entre inglés y español (<em>¡GritaPalabras!</em>) para clases de idiomas y programas bilingües.</p>
+        </div>
+        <div class="card">
+          <h3>Equipos y Salas en Vivo</h3>
+          <p>Divide el salón en dos equipos en el Modo Clásico o conecta dispositivos usando un Código de Sala / Transmisión en vivo.</p>
+        </div>
+      </div>
+
+      <h2>Cómo Realizar una Ronda en Clase</h2>
+      <ol>
+        <li>Abre <a href="https://shoutwords.tech">https://shoutwords.tech</a> en la computadora o proyector del salón.</li>
+        <li>Elige el <strong>Modo Clásico</strong> para jugar con dos equipos en clase, o inicia los <strong>Gritos Diarios</strong> para un reto rápido con todo el grupo.</li>
+        <li>Muestra el tema y la letra e inicia el temporizador: los estudiantes dicen en voz alta o escriben palabras que coincidan antes de que se acabe el tiempo.</li>
+        <li>Revisen las respuestas juntos y asignen puntos por coincidencias válidas y creativas de vocabulario.</li>
+      </ol>
+
+      <h2>Seguro para el Aula por Diseño</h2>
+      <ul>
+        <li><strong>Sin Cuentas de Estudiantes:</strong> Los alumnos nunca ingresan nombres, correos electrónicos ni datos personales para participar.</li>
+        <li><strong>Categorías Seleccionadas:</strong> Los temas abarcan vida cotidiana, geografía, ciencias, literatura, cultura general y conocimientos apropiados para el entorno escolar.</li>
+        <li><strong>Funciona en Chromebooks y Tabletas:</strong> Se ejecuta directamente en Chrome, Edge, Safari y Firefox sin instalar nada.</li>
+      </ul>
+
+      <h2>¿Preguntas o Sugerencias de Categorías?</h2>
+      <p>¿Tienes una idea para un paquete de categorías escolares o comentarios de tus estudiantes? Escríbenos cuando quieras a <a href="mailto:shoutwordsmail@gmail.com">shoutwordsmail@gmail.com</a>.</p>
+
+      <a href="./index.html" class="cta-btn">&larr; Jugar ¡GritaPalabras!</a>
+    </div>
   </div>
+
+  <script>
+    function applyPageLang(lang) {
+      const isEs = (lang === 'es');
+      document.documentElement.lang = isEs ? 'es' : 'en';
+      document.title = isEs
+        ? '¡GritaPalabras! (ShoutWords!) para Docentes y Salones de Clases'
+        : 'ShoutWords! for Teachers & Classrooms';
+      document.getElementById('content-en').style.display = isEs ? 'none' : 'block';
+      document.getElementById('content-es').style.display = isEs ? 'block' : 'none';
+      document.getElementById('langToggleBtn').textContent = isEs ? '🇺🇸 English' : '🇪🇸 Español';
+      document.getElementById('topBackLink').innerHTML = isEs ? '&larr; Volver a ¡GritaPalabras!' : '&larr; Back to ShoutWords!';
+      try {
+        localStorage.setItem('wordblurts_lang', isEs ? 'es' : 'en');
+      } catch (e) {}
+    }
+
+    function togglePageLang() {
+      const current = (localStorage.getItem('wordblurts_lang') === 'es') ? 'es' : 'en';
+      applyPageLang(current === 'es' ? 'en' : 'es');
+    }
+
+    (function initPageLang() {
+      const saved = (localStorage.getItem('wordblurts_lang') === 'es') ? 'es' : 'en';
+      applyPageLang(saved);
+    })();
+  </script>
 </body>
 </html>
