@@ -2020,7 +2020,12 @@ function initDailyMode() {
         dailyDeckPrompts = dailyData.prompts || [];
     }
 
-    dailyCurrentIndex = 0;
+    const testRoundParam = parseInt(new URLSearchParams(window.location.search).get('dailyRound'), 10);
+    const startIdx = (Number.isInteger(testRoundParam) && testRoundParam >= 1 && testRoundParam <= 10)
+        ? (testRoundParam - 1)
+        : 0;
+
+    dailyCurrentIndex = startIdx;
     window.dailyRoundAnswers = {};
     dailyResultsArray = [];
     dailyStartTime = null;
@@ -2039,11 +2044,11 @@ function initDailyMode() {
         dailyMessageEl.innerHTML = isEs
             ? `
                 <div style="font-size: 1.5rem; font-weight: bold; color: #ffd700; margin-bottom: 8px; text-align: center;">¡Los Gritos Diarios están listos!</div>
-                <div style="font-size: 1.1rem; color: #cbd5e1; text-align: center;">Presiona Jugar para comenzar la Ronda 1.</div>
+                <div style="font-size: 1.1rem; color: #cbd5e1; text-align: center;">Presiona Jugar para comenzar la Ronda ${startIdx + 1}.</div>
             `
             : `
                 <div style="font-size: 1.5rem; font-weight: bold; color: #ffd700; margin-bottom: 8px; text-align: center;">Daily Shouts are ready!</div>
-                <div style="font-size: 1.1rem; color: #cbd5e1; text-align: center;">Press Play to start Round 1.</div>
+                <div style="font-size: 1.1rem; color: #cbd5e1; text-align: center;">Press Play to start Round ${startIdx + 1}.</div>
             `;
     }
 
@@ -2453,18 +2458,48 @@ function showDailyResults(totalScore, streak, resultsArray) {
 
     modal.style.display = 'flex';
 
+    const closeDailyModalAndResetToClassic = () => {
+        if (window.blurtCountdownInterval) clearInterval(window.blurtCountdownInterval);
+        modal.style.display = 'none';
+        if (typeof resetGameState === 'function') resetGameState();
+        if (typeof setGameMode === 'function') setGameMode('classic');
+        const randomBtn = document.getElementById('randomModeBtn');
+        const dailyBtn = document.getElementById('dailyModeBtn');
+        if (randomBtn) randomBtn.style.opacity = '1';
+        if (dailyBtn) dailyBtn.style.opacity = '0.7';
+        if (typeof stopEverything === 'function') stopEverything();
+        const promptEl = document.getElementById('promptDisplay');
+        if (promptEl) {
+            promptEl.innerHTML = `<div style="font-size: 1.5rem; color: #94a3b8; text-align: center;">
+                ${window.currentLang === 'es' ? '¡Presiona Jugar para comenzar!' : 'Press Play to Start!'}
+            </div>`;
+        }
+        const letterEl = document.getElementById('letterDisplay') || document.getElementById('letter');
+        if (letterEl) letterEl.innerText = '-';
+        const timerEl = document.getElementById('timerDisplay') || document.getElementById('timer');
+        if (timerEl) {
+            timerEl.innerText = '15';
+            timerEl.style.color = '';
+            timerEl.style.textShadow = '';
+        }
+        const mainContainer = document.querySelector('.game-card');
+        if (mainContainer) {
+            mainContainer.style.borderColor = '';
+            mainContainer.style.boxShadow = '';
+        }
+        const counterEl = document.getElementById('roundCounter');
+        if (counterEl) counterEl.style.display = 'none';
+        setAnswersButtonState(false);
+    };
+
     const closeBtn = document.getElementById('close-modal-btn');
     if (closeBtn) {
-        closeBtn.onclick = () => {
-            if (window.blurtCountdownInterval) clearInterval(window.blurtCountdownInterval);
-            modal.style.display = 'none';
-        };
+        closeBtn.onclick = closeDailyModalAndResetToClassic;
     }
 
     modal.onclick = (e) => {
         if (e.target === modal) {
-            if (window.blurtCountdownInterval) clearInterval(window.blurtCountdownInterval);
-            modal.style.display = 'none';
+            closeDailyModalAndResetToClassic();
         }
     };
 
