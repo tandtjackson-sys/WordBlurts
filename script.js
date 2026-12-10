@@ -1424,7 +1424,7 @@ function speakPrompt(primaryTopic, secondaryTopic, letter) {
         window.activeUtterance = utterance;
         utterance.lang = langCode;
         utterance.volume = 0.7;
-        utterance.rate = isDesktopBrowser ? 1.3 : 0.98;
+        utterance.rate = isDesktopBrowser ? 1.1 : 0.85;
 
         let hasSpoken = false;
 
@@ -1441,7 +1441,7 @@ function speakPrompt(primaryTopic, secondaryTopic, letter) {
             }
 
             if (isDesktopBrowser) {
-                utterance.rate = 1.3;
+                utterance.rate = 1.1;
             }
 
             let gameStarted = false;
@@ -1456,9 +1456,11 @@ function speakPrompt(primaryTopic, secondaryTopic, letter) {
             utterance.onend = () => triggerStartOnce();
             utterance.onerror = () => triggerStartOnce();
 
-            const msPerChar = isDesktopBrowser ? 55 : 80;
-            const minTimeout = isDesktopBrowser ? 2500 : 3500;
-            const bufferMs = isDesktopBrowser ? 1000 : 1500;
+           const coldStartBuffer = window.speechWarmedUp ? 0 : 2200;
+window.speechWarmedUp = true;
+const msPerChar = isDesktopBrowser ? 65 : 90;
+const minTimeout = (isDesktopBrowser ? 3200 : 4200) + coldStartBuffer;
+const bufferMs = isDesktopBrowser ? 1400 : 1800;
             const dynamicTimeout = Math.max(minTimeout, fullAnnouncement.length * msPerChar + bufferMs);
 
             const failsafeTimer = setTimeout(() => {
