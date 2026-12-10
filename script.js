@@ -2175,7 +2175,73 @@ function buildLockedAnswersArray() {
     return arr;
 }
 
-function showDailyResults(totalScore, streak, resultsArray) {
+function computeRarestShout(prompts, answersArr, scoredArr, answersData, lang) {
+    if (!Array.isArray(prompts) || !Array.isArray(answersArr)) return null;
+
+    const isEs = (lang === 'es');
+    const stripArticle = (str) => {
+        return String(str || '')
+            .trim()
+            .replace(isEs ? /^(el|la|los|las|un|una|unos|unas)\s+/i : /^(a|an|the)\s+/i, '')
+            .trim();
+    };
+
+    const normalizeLetter = (ch) => {
+        return String(ch || '')
+            .trim()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toUpperCase();
+    };
+
+    let bestPick = null;
+
+    for (let i = 0; i < Math.min(10, prompts.length); i++) {
+        const raw = (answersArr[i] || '').trim();
+        if (!raw) continue;
+
+        const promptObj = prompts[i] || {};
+        const targetLetter = normalizeLetter(promptObj.letter);
+        const corePhrase = stripArticle(raw);
+        if (!corePhrase) continue;
+
+        const firstLetter = normalizeLetter(corePhrase.charAt(0));
+        if (targetLetter && firstLetter !== targetLetter) continue;
+
+        const topicKey = promptObj.topic || promptObj.prompt || '';
+        const dictList = answersData?.[lang]?.[promptObj.letter]?.[topicKey];
+        const lowerCore = corePhrase.toLowerCase();
+
+        // Base rarity score from word length & multi-word specificity
+        let rarityScore = Math.min(20, corePhrase.length) * 2;
+        if (corePhrase.includes(' ')) rarityScore += 6;
+        if (Array.isArray(scoredArr) && scoredArr[i]) rarityScore += 5;
+
+        // Cross-check against answers.json: top 3 defaults are "common", deeper/unlisted valid shouts score higher
+        if (Array.isArray(dictList) && dictList.length > 0) {
+            const matchIdx = dictList.findIndex(item => stripArticle(item).toLowerCase() === lowerCore);
+            if (matchIdx === 0) rarityScore -= 12;
+            else if (matchIdx === 1) rarityScore -= 8;
+            else if (matchIdx === 2) rarityScore -= 4;
+            else if (matchIdx >= 3) rarityScore += 10 + Math.min(8, matchIdx);
+            else rarityScore += 14; // Creative valid shout outside the standard 5-item list
+        } else {
+            rarityScore += 8;
+        }
+
+        if (!bestPick || rarityScore > bestPick.score) {
+            bestPick = {
+                word: raw,
+                round: i + 1,
+                score: rarityScore
+            };
+        }
+    }
+
+    return bestPick;
+}
+
+async function showDailyResults(totalScore, streak, resultsArray) {
     const modal = document.getElementById('results-modal');
     if (!modal) return;
 
@@ -2183,6 +2249,9 @@ function showDailyResults(totalScore, streak, resultsArray) {
         (typeof window !== 'undefined' && window.currentLang) ||
         (typeof currentLang !== 'undefined' ? currentLang : 'en');
     const isEs = activeLang === 'es';
+
+    // Load cached answers.json so rarity scoring can compare against common answers
+    const answersData = (typeof loadAnswersData === 'function') ? await loadAnswersData() : null;
 
     const totalAnswers = Math.max(0, parseInt(totalScore, 10) || 0);
     const roundsScored = Array.isArray(window.dailyRoundScored)
@@ -2228,13 +2297,29 @@ function showDailyResults(totalScore, streak, resultsArray) {
         ? `${dateParts[1]}/${dateParts[2]}/${dateParts[0]}`
         : savedGameDateStr;
 
-    const richShareText = isEs
-        ? `🧩 ¡GritaPalabras! Gritos Diarios (${formattedShareDate})\n${emojiRow}\nRespuestas correctas: ${totalAnswers} (${roundsScored}/10 rondas) • Racha: 🔥 ${streakVal}\n${scoreTagline}\nJuega gratis en: www.ShoutWords.tech`
-        : `🧩 ShoutWords! Daily Shouts (${formattedShareDate})\n${emojiRow}\nCorrect Answers: ${totalAnswers} (${roundsScored}/10 rounds) • Streak: 🔥 ${streakVal}\n${scoreTagline}\nPlay for free at: www.ShoutWords.tech`;
+    const getSharePayloads = (answersForShare) => {
+        const rarest = computeRarestShout(
+            dailyDeckPrompts,
+            answersForShare,
+            window.dailyRoundScored,
+            answersData,
+            activeLang
+        );
 
-    const challengeText = isEs
-        ? `⚔️ ¡Conseguí ${totalAnswers} respuestas (${roundsScored}/10 rondas) en los Gritos Diarios de hoy! ¿Puedes superar mi puntuación?\nJuega gratis en: www.ShoutWords.tech`
-        : `⚔️ I scored ${totalAnswers} answers (${roundsScored}/10 rounds) in today's Daily Shouts! Can you beat my score?\nPlay for free at: www.ShoutWords.tech`;
+        const rarestLine = rarest
+            ? (isEs ? `\n💎 Grito más raro: ${rarest.word}` : `\n💎 Rarest Shout: ${rarest.word}`)
+            : '';
+
+        const richShareText = isEs
+            ? `🧩 ¡GritaPalabras! Gritos Diarios (${formattedShareDate})\n${emojiRow}\nRespuestas correctas: ${totalAnswers} (${roundsScored}/10 rondas) • Racha: 🔥 ${streakVal}${rarestLine}\n${scoreTagline}\nJuega gratis en: www.ShoutWords.tech`
+            : `🧩 ShoutWords! Daily Shouts (${formattedShareDate})\n${emojiRow}\nCorrect Answers: ${totalAnswers} (${roundsScored}/10 rounds) • Streak: 🔥 ${streakVal}${rarestLine}\n${scoreTagline}\nPlay for free at: www.ShoutWords.tech`;
+
+        const challengeText = isEs
+            ? `⚔️ ¡Conseguí ${totalAnswers} respuestas (${roundsScored}/10 rondas) en los Gritos Diarios de hoy! ¿Puedes superar mi puntuación?\nJuega gratis en: www.ShoutWords.tech`
+            : `⚔️ I scored ${totalAnswers} answers (${roundsScored}/10 rounds) in today's Daily Shouts! Can you beat my score?\nPlay for free at: www.ShoutWords.tech`;
+
+        return { rarest, richShareText, challengeText };
+    };
 
     const scoreEl = document.getElementById('res-score');
     if (scoreEl) {
@@ -2270,6 +2355,36 @@ function showDailyResults(totalScore, streak, resultsArray) {
     if (challengeBtn) {
         challengeBtn.textContent = isEs ? '⚔️ Retar a un amigo' : '⚔️ Challenge a Friend';
     }
+
+    // Rarest Shout Pill Badge (renders cleanly right below the emoji grid)
+    let rarestBadgeEl = document.getElementById('rarest-shout-badge');
+    if (!rarestBadgeEl && modalCard && emojiEl) {
+        rarestBadgeEl = document.createElement('div');
+        rarestBadgeEl.id = 'rarest-shout-badge';
+        rarestBadgeEl.style.cssText = "display: none; margin: 10px auto 4px auto; padding: 8px 14px; border-radius: 999px; background: rgba(14, 116, 144, 0.28); border: 1px solid rgba(56, 189, 248, 0.55); color: #e0f2fe; font-size: 0.95rem; font-weight: 700; text-align: center; width: fit-content; max-width: 100%;";
+        emojiEl.insertAdjacentElement('afterend', rarestBadgeEl);
+    }
+
+    const refreshRarestBadgeUI = (answersArr) => {
+        if (!rarestBadgeEl) return;
+        const rarest = computeRarestShout(
+            dailyDeckPrompts,
+            answersArr,
+            window.dailyRoundScored,
+            answersData,
+            activeLang
+        );
+        if (rarest && rarest.word) {
+            rarestBadgeEl.style.display = 'block';
+            rarestBadgeEl.innerHTML = isEs
+                ? `💎 Grito más raro: <span style="color: #fde047;">${rarest.word}</span> <span style="opacity: 0.8; font-size: 0.85em;">(R${rarest.round})</span>`
+                : `💎 Rarest Shout: <span style="color: #fde047;">${rarest.word}</span> <span style="opacity: 0.8; font-size: 0.85em;">(R${rarest.round})</span>`;
+        } else {
+            rarestBadgeEl.style.display = 'none';
+        }
+    };
+
+    refreshRarestBadgeUI(lockedAnswers);
 
     let breakdownContainer = document.getElementById('daily-breakdown-container');
     if (!breakdownContainer && modalCard && shareResultsBtn) {
@@ -2313,6 +2428,8 @@ function showDailyResults(totalScore, streak, resultsArray) {
                 window.dailyRoundAnswers[rIdx] = e.target.value;
 
                 const orderedAnswers = buildLockedAnswersArray();
+                refreshRarestBadgeUI(orderedAnswers);
+
                 localStorage.setItem(
                     STORAGE_KEYS.COMPLETED_DATA,
                     JSON.stringify({
@@ -2511,6 +2628,8 @@ function showDailyResults(totalScore, streak, resultsArray) {
     const shareBtn = document.getElementById('share-results-btn');
     if (shareBtn) {
         shareBtn.onclick = async () => {
+            const latestAnswers = buildLockedAnswersArray();
+            const { richShareText } = getSharePayloads(latestAnswers.some(Boolean) ? latestAnswers : lockedAnswers);
             if (navigator.share) {
                 try {
                     await navigator.share({
@@ -2534,6 +2653,11 @@ function showDailyResults(totalScore, streak, resultsArray) {
             if (shareBlurtsBtn.disabled) return;
 
             const currentAnswers = buildLockedAnswersArray();
+            const { rarest } = getSharePayloads(currentAnswers);
+            const rarestFooter = rarest
+                ? (isEs ? `\n💎 Grito más raro: ${rarest.word}` : `\n💎 Rarest Shout: ${rarest.word}`)
+                : '';
+
             const lines = [];
             for (let i = 0; i < 10; i++) {
                 const promptObj = (Array.isArray(dailyDeckPrompts) && dailyDeckPrompts[i]) ? dailyDeckPrompts[i] : null;
@@ -2545,8 +2669,8 @@ function showDailyResults(totalScore, streak, resultsArray) {
             }
 
             const blurtsSharePayload = isEs
-                ? `🗣️ Mis Gritos (${formattedShareDate}) — ${totalAnswers} respuestas (${roundsScored}/10 rondas)\n${emojiRow}\n${lines.join('\n')}\nJuega gratis en: www.ShoutWords.tech`
-                : `🗣️ My Shouts (${formattedShareDate}) — ${totalAnswers} answers (${roundsScored}/10 rounds)\n${emojiRow}\n${lines.join('\n')}\nPlay for free at: www.ShoutWords.tech`;
+                ? `🗣️ Mis Gritos (${formattedShareDate}) — ${totalAnswers} respuestas (${roundsScored}/10 rondas)\n${emojiRow}${rarestFooter}\n${lines.join('\n')}\nJuega gratis en: www.ShoutWords.tech`
+                : `🗣️ My Shouts (${formattedShareDate}) — ${totalAnswers} answers (${roundsScored}/10 rounds)\n${emojiRow}${rarestFooter}\n${lines.join('\n')}\nPlay for free at: www.ShoutWords.tech`;
 
             if (navigator.share) {
                 try {
@@ -2569,6 +2693,8 @@ function showDailyResults(totalScore, streak, resultsArray) {
 
     if (challengeBtn) {
         challengeBtn.onclick = async () => {
+            const latestAnswers = buildLockedAnswersArray();
+            const { challengeText } = getSharePayloads(latestAnswers.some(Boolean) ? latestAnswers : lockedAnswers);
             if (navigator.share) {
                 try {
                     await navigator.share({
